@@ -43,13 +43,15 @@ import 'leaflet.markercluster'
 import 'leaflet/dist/leaflet.css'
 import 'leaflet.markercluster/dist/MarkerCluster.css'
 import 'leaflet.markercluster/dist/MarkerCluster.Default.css'
+import { maplibreGL } from '@maplibre/maplibre-gl-leaflet'
+import 'maplibre-gl/dist/maplibre-gl.css'
 import { DEFAULT_BOUNDS, slugify } from '../utils/mapMath.js'
 import { TYPE_ICONS } from '../utils/constants.js'
 
-// The map pictures come from OpenStreetMap's public tile servers.
-const TILE_URL = 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png'
+// Use the same vector basemap as Navigate; report markers remain Leaflet layers.
+const TILE_URL = 'https://tiles.openfreemap.org/styles/liberty'
 const TILE_ATTRIBUTION =
-  '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a> contributors'
+  '<a href="https://openfreemap.org">OpenFreeMap</a> &copy; <a href="https://openmaptiles.org/">OpenMapTiles</a> Data from <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
 
 /** Are these two numbers usable as a map position? */
 function hasPosition(item) {
@@ -129,11 +131,12 @@ export default function MapView({
 
     const map = L.map(containerRef.current, {
       zoomControl: false, // we draw our own + / - buttons
+      maxZoom: 19, // required before attaching a marker cluster
       attributionControl: true, // required by OpenStreetMap's licence
       scrollWheelZoom: false, // stops the map stealing the page scroll
     })
 
-    L.tileLayer(TILE_URL, { attribution: TILE_ATTRIBUTION, maxZoom: 19 }).addTo(map)
+    maplibreGL({ style: TILE_URL, attribution: TILE_ATTRIBUTION, interactive: false }).addTo(map)
 
     if (clusterReports) {
       const group = L.markerClusterGroup({

@@ -5,6 +5,7 @@ import ErrorBoundary from './components/ErrorBoundary.jsx'
 import Home from './pages/Home.jsx'
 import MapPage from './pages/MapPage.jsx'
 import NavigatePage from './pages/Navigate.jsx'
+import PublicTransport from './pages/PublicTransport.jsx'
 import Reports from './pages/Reports.jsx'
 import ReportDetails from './pages/ReportDetails.jsx'
 import ReportPage from './pages/ReportPage.jsx'
@@ -28,6 +29,7 @@ export default function App() {
             <Route path="/" element={<Home />} />
             <Route path="/map" element={<MapPage />} />
             <Route path="/navigate" element={<NavigatePage />} />
+            <Route path="/transport" element={<PublicTransport />} />
 
             <Route path="/reports" element={<Reports />} />
             <Route path="/reports/:id" element={<ReportDetails />} />

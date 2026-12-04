@@ -27,6 +27,7 @@ export default function Footer() {
             <Link to="/map">Map</Link>
             <Link to="/reports">Reports</Link>
             <Link to="/navigate">Plan a route</Link>
+            <Link to="/transport">Public transport</Link>
           </div>
         </div>
 

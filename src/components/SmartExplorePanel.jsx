@@ -1,317 +1,35 @@
-/* ===========================================================================
- * SmartExplorePanel.jsx  --  the "what is on the way?" panel.
- *
- * It lives on the right of the map on a computer and as a bottom sheet on a
- * phone. It shows:
- *   - a chip for every kind of place, so you can switch groups on and off
- *   - a slider for "how far from the road is still on the way"
- *   - a sort button
- *   - the list of places, each one with its name, kind, address, how far it
- *     is from the route and how many extra minutes stopping there would add
- *   - buttons to ADD THE PLACE AS A STOP or to GO THERE DIRECTLY
- *
- * It never shows a rating unless a rating provider is really configured,
- * and it never shows opening hours unless OpenStreetMap actually knows them.
- * =========================================================================== */
+import { useMemo, useState } from 'react'
+import { EXPLORE_CATEGORIES, formatDistance } from '../services/exploreService.js'
 
-import { useMemo } from 'react'
-import {
-  EXPLORE_CATEGORIES,
-  formatDistance,
-} from '../services/exploreService.js'
+// A map-first discover dock: categories stay visible and the results list is
+// opened only when requested. Provider information is never made up.
+const ICONS = { restaurants:'🍜', cafes:'☕', bakeries:'🥐', shopping:'🛍️', attractions:'🏛️', parks:'🌳', entertainment:'🎬', hospitals:'🏥', atms:'💳', fuel:'⛽' }
 
-// The three ways of ordering the list.
-const SORT_OPTIONS = [
-  { id: 'nearest', label: 'Closest to the route' },
-  { id: 'detour', label: 'Smallest detour' },
-  { id: 'name', label: 'Name A–Z' },
-]
-
-// How far from the road we are willing to look.
-const RADIUS_OPTIONS = [
-  { value: 500, label: 'Within 500 m' },
-  { value: 1000, label: 'Within 1 km' },
-  { value: 1500, label: 'Within 1.5 km' },
-]
-
-export default function SmartExplorePanel({
-  places = [],
-  loading = false,
-  progress = null,
-  error = '',
-  activeCategoryIds = [],
-  onToggleCategory,
-  radius = 1000,
-  onRadiusChange,
-  sort = 'nearest',
-  onSortChange,
-  selectedPlace = null,
-  onSelectPlace,
-  onAddStop,
-  onGoHere,
-  onClose,
-  stops = [],
-  onRemoveStop,
-  stopExtraMinutes = null,
-  mode = 'driving',
-}) {
-  // Only the groups the user has switched on, and only the ones that are
-  // close enough to the road.
-  const visible = useMemo(
-    () =>
-      places.filter(
-        (place) =>
-          activeCategoryIds.includes(place.categoryId) &&
-          (place.distanceFromRoute || 0) <= radius,
-      ),
-    [places, activeCategoryIds, radius],
-  )
-
-  // How many of each kind we found, for the little number on each chip.
-  const counts = useMemo(() => {
-    const tally = {}
-    places.forEach((place) => {
-      if ((place.distanceFromRoute || 0) > radius) return
-      tally[place.categoryId] = (tally[place.categoryId] || 0) + 1
-    })
-    return tally
-  }, [places, radius])
-
-  const sorted = useMemo(() => {
-    const list = [...visible]
-    if (sort === 'detour') {
-      list.sort((a, b) => (a.detourMinutes || 0) - (b.detourMinutes || 0))
-    } else if (sort === 'name') {
-      list.sort((a, b) => a.name.localeCompare(b.name))
-    } else {
-      list.sort((a, b) => (a.distanceFromRoute || 0) - (b.distanceFromRoute || 0))
-    }
-    return list
-  }, [visible, sort])
-
-  const stopIds = new Set(stops.map((stop) => stop.id))
-
+export default function SmartExplorePanel({ places = [], loading, progress, error, activeCategoryIds = [], onToggleCategory, radius, onRadiusChange, sort, onSortChange, selectedPlace, onSelectPlace, onAddStop, onGoHere, onClose, stops = [], onRemoveStop, query, onQueryChange, onRetry }) {
+  const [showList, setShowList] = useState(false)
+  const visible = useMemo(() => {
+    const text = query.trim().toLowerCase()
+    return places.filter((place) => activeCategoryIds.includes(place.categoryId) && (place.distanceFromRoute ?? Infinity) <= radius && (!text || `${place.name} ${place.type} ${place.address}`.toLowerCase().includes(text))).sort((a,b) => sort === 'name' ? a.name.localeCompare(b.name) : sort === 'detour' ? (a.detourMinutes ?? Infinity) - (b.detourMinutes ?? Infinity) : a.distanceFromRoute - b.distanceFromRoute)
+  }, [places, activeCategoryIds, radius, sort, query])
+  const selected = selectedPlace && visible.find((place) => place.id === selectedPlace.id)
+  const selectedStop = selected && stops.some((stop) => stop.id === selected.id)
   return (
-    <aside className="nm-explore" aria-label="Places along your route">
-      <header className="nm-explore__head">
-        <div>
-          <h2>🔍 Along your route</h2>
-          <p className="nm-explore__sub">
-            {loading
-              ? `Searching… ${progress ? `${progress.done} of ${progress.total}` : ''}`
-              : `${visible.length} ${visible.length === 1 ? 'place' : 'places'} near your road`}
-          </p>
-        </div>
-        <button type="button" className="nm-explore__close" onClick={onClose} aria-label="Close the places panel">
-          ✕
-        </button>
-      </header>
-
-      {loading && progress ? (
-        <div className="nm-explore__progress" role="status">
-          <div className="nm-explore__bar">
-            <span style={{ width: `${Math.round((progress.done / Math.max(1, progress.total)) * 100)}%` }} />
-          </div>
-          <small>
-            Looking for {progress.categoryLabel.toLowerCase()}… you can already use the ones below.
-          </small>
-        </div>
-      ) : null}
-
-      {error ? <p className="nm-note nm-note--warn nm-explore__error">{error}</p> : null}
-
-      {/* ---- the filters ---- */}
-      <div className="nm-explore__filters">
-        <div className="nm-explore__chips">
-          {EXPLORE_CATEGORIES.map((category) => {
-            const isOn = activeCategoryIds.includes(category.id)
-            const count = counts[category.id] || 0
-            return (
-              <button
-                key={category.id}
-                type="button"
-                className={`nm-chip ${isOn ? 'is-on' : ''}`}
-                style={isOn ? { borderColor: category.color, color: category.color } : undefined}
-                onClick={() => onToggleCategory(category.id)}
-                aria-pressed={isOn}
-              >
-                <span aria-hidden="true">{category.icon}</span> {category.label}
-                {count ? <small>{count}</small> : null}
-              </button>
-            )
-          })}
-        </div>
-
-        <div className="nm-explore__row">
-          <label className="nm-explore__select">
-            <span>How far off the road</span>
-            <select value={radius} onChange={(event) => onRadiusChange(Number(event.target.value))}>
-              {RADIUS_OPTIONS.map((option) => (
-                <option key={option.value} value={option.value}>
-                  {option.label}
-                </option>
-              ))}
-            </select>
-          </label>
-
-          <label className="nm-explore__select">
-            <span>Sort by</span>
-            <select value={sort} onChange={(event) => onSortChange(event.target.value)}>
-              {SORT_OPTIONS.map((option) => (
-                <option key={option.id} value={option.id}>
-                  {option.label}
-                </option>
-              ))}
-            </select>
-          </label>
-        </div>
+    <aside className="discover-dock" aria-label="Places along your route">
+      <div className="discover-dock__head">
+        <div><span className="discover-dock__kicker">✦ DISCOVER</span><h2>Along your route</h2><p>{loading ? `Finding places${progress ? ` · ${progress.done}/${progress.total}` : '…'}` : activeCategoryIds.length ? `${visible.length} places found` : 'Pick a category to discover places'}</p></div>
+        <button type="button" className="discover-close" aria-label="Close the places panel" onClick={onClose}>✕</button>
       </div>
-
-      {/* ---- stops the user has added ---- */}
-      {stops.length ? (
-        <div className="nm-explore__stops">
-          <strong>
-            Your stops
-            {stopExtraMinutes !== null ? ` · route is now ${stopExtraMinutes} min longer` : ''}
-          </strong>
-          <ul>
-            {stops.map((stop) => (
-              <li key={stop.id}>
-                <span aria-hidden="true">{stop.categoryIcon || '📍'}</span>
-                <span className="nm-explore__stop-name">{stop.name}</span>
-                <button type="button" onClick={() => onRemoveStop(stop.id)} aria-label={`Remove ${stop.name}`}>
-                  ✕
-                </button>
-              </li>
-            ))}
-          </ul>
-        </div>
-      ) : null}
-
-      {/* ---- the list ---- */}
-      <div className="nm-explore__list">
-        {!loading && sorted.length === 0 ? (
-          <div className="nm-explore__empty">
-            <p>
-              {places.length
-                ? 'No places of these kinds near the road. Turn on more groups above.'
-                : 'Nothing found yet along this road.'}
-            </p>
-          </div>
-        ) : null}
-
-        {sorted.map((place) => {
-          const isSelected = selectedPlace?.id === place.id
-          const isStop = stopIds.has(place.id)
-
-          return (
-            <article
-              key={place.id}
-              className={`nm-place ${isSelected ? 'is-selected' : ''}`}
-              style={{ '--place-color': place.categoryColor }}
-            >
-              <button
-                type="button"
-                className="nm-place__main"
-                onClick={() => onSelectPlace(isSelected ? null : place)}
-                aria-expanded={isSelected}
-              >
-                <span className="nm-place__icon" aria-hidden="true">
-                  {place.categoryIcon}
-                </span>
-                <span className="nm-place__text">
-                  <strong>{place.name}</strong>
-                  <small>
-                    {place.type}
-                    {place.cuisine ? ` · ${place.cuisine.replace(/_/g, ' ')}` : ''}
-                  </small>
-                  <small className="nm-place__address">{place.address}</small>
-                </span>
-                <span className="nm-place__numbers">
-                  <em>{formatDistance(place.distanceFromRoute)}</em>
-                  <small>off the route</small>
-                  <small
-                    className={`nm-place__detour ${place.detourIsMeasured ? 'is-measured' : ''}`}
-                    title={
-                      place.detourIsMeasured
-                        ? 'Measured on the real road network'
-                        : 'A rough guess until we measure it on the road network'
-                    }
-                  >
-                    {place.detourIsMeasured ? '+' : '≈ +'}{place.detourMinutes} min
-                  </small>
-                </span>
-              </button>
-
-              {isSelected ? (
-                <div className="nm-place__details">
-                  <dl>
-                    <div>
-                      <dt>Category</dt>
-                      <dd>{place.categoryLabel}</dd>
-                    </div>
-                    <div>
-                      <dt>Opening hours</dt>
-                      <dd>{place.openingHours || 'Not published for this place yet.'}</dd>
-                    </div>
-                    {place.phone ? (
-                      <div>
-                        <dt>Phone</dt>
-                        <dd>{place.phone}</dd>
-                      </div>
-                    ) : null}
-                    {place.website ? (
-                      <div>
-                        <dt>Website</dt>
-                        <dd>
-                          <a href={place.website} target="_blank" rel="noopener noreferrer">
-                            {place.website}
-                          </a>
-                        </dd>
-                      </div>
-                    ) : null}
-                    <div>
-                      <dt>Rating</dt>
-                      <dd>
-                        {place.rating
-                          ? `★ ${place.rating} (${place.ratingCount} reviews)`
-                          : 'No rating yet — be the first to review it.'}
-                      </dd>
-                    </div>
-                    <div>
-                      <dt>Extra time</dt>
-                      <dd>
-                        {isStop && stopExtraMinutes !== null
-                          ? `The route now takes ${stopExtraMinutes} min longer than before.`
-                          : `About ${place.detourMinutes} min if you stop here (${mode === 'walking' ? 'on foot' : mode}). ${
-                              place.detourIsMeasured
-                                ? 'Measured on the real road network.'
-                                : 'A rough guess for now - the exact time appears once you add it as a stop.'
-                            }`}
-                      </dd>
-                    </div>
-                    {place.detourKm ? (
-                      <div>
-                        <dt>Extra distance</dt>
-                        <dd>About {place.detourKm.toFixed(1)} km there and back</dd>
-                      </div>
-                    ) : null}
-                  </dl>
-
-                  <div className="nm-place__actions">
-                    <button type="button" className="btn btn--primary" onClick={() => onAddStop(place)} disabled={isStop}>
-                      {isStop ? '✓ Added as a stop' : '+ Add as a stop'}
-                    </button>
-                    <button type="button" className="btn btn--outline" onClick={() => onGoHere(place)}>
-                      Navigate here
-                    </button>
-                  </div>
-                </div>
-              ) : null}
-            </article>
-          )
-        })}
+      <div className="discover-categories" aria-label="Place categories">
+        {EXPLORE_CATEGORIES.map((category) => <button key={category.id} type="button" className={`discover-category ${activeCategoryIds.includes(category.id) ? 'is-active' : ''}`} aria-pressed={activeCategoryIds.includes(category.id)} onClick={() => { onToggleCategory(category.id); setShowList(false) }}><span aria-hidden="true">{ICONS[category.id] || '📍'}</span><small>{category.label}</small></button>)}
       </div>
+      <div className="discover-tools">
+        <label className="discover-search"><span aria-hidden="true">⌕</span><input aria-label="Filter found places" placeholder="Filter found places" value={query} onChange={(event) => onQueryChange(event.target.value)} /></label>
+        <button type="button" className="discover-list-toggle" aria-expanded={showList} onClick={() => setShowList((value) => !value)}>{showList ? 'Hide list' : 'View list'}</button>
+      </div>
+      <details className="discover-filter"><summary>Filters &amp; stops {stops.length ? `(${stops.length})` : ''}</summary><div className="discover-filter__body"><label>Distance from route <select value={radius} onChange={(e)=>onRadiusChange(Number(e.target.value))}><option value={500}>Within 500 m</option><option value={1000}>Within 1 km</option><option value={1500}>Within 1.5 km</option></select></label><label>Sort list <select value={sort} onChange={(e)=>onSortChange(e.target.value)}><option value="nearest">Closest to route</option><option value="detour">Smallest estimated detour</option><option value="name">Name A–Z</option></select></label>{stops.length ? <div className="discover-stops"><strong>Your stops</strong>{stops.map((stop)=><div key={stop.id}><span>{stop.name}</span><button type="button" onClick={()=>onRemoveStop(stop.id)} aria-label={`Remove ${stop.name}`}>Remove</button></div>)}</div> : null}</div></details>
+      {error ? <p className="discover-message" role="alert">{error} <button type="button" onClick={onRetry}>Try again</button></p> : null}
+      {selected ? <section className="discover-selected" aria-label="Selected place"><button type="button" className="discover-selected__dismiss" aria-label="Close place details" onClick={() => onSelectPlace(null)}>✕</button><div className="discover-selected__title"><span aria-hidden="true">{ICONS[selected.categoryId] || '📍'}</span><div><strong>{selected.name}</strong><small>{selected.type} · {formatDistance(selected.distanceFromRoute)} from route</small></div></div>{selected.address ? <p>{selected.address}</p> : null}<p>{selected.openingHours ? `Hours: ${selected.openingHours}` : 'Opening hours not available'}</p>{selected.detourMinutes != null ? <p>{selected.detourIsMeasured ? 'Estimated road detour' : 'Approximate detour'}: +{selected.detourMinutes} min</p> : null}<div className="discover-selected__actions"><button type="button" onClick={()=>onAddStop(selected)} disabled={selectedStop}>{selectedStop ? '✓ Added as a stop' : '+ Add stop'}</button><button type="button" onClick={()=>onGoHere(selected)}>Navigate here</button></div></section> : null}
+      {showList && !selected ? <div className="discover-results" aria-label="Place results">{!loading && !visible.length ? <p>{activeCategoryIds.length ? 'No places found for these filters.' : 'Choose a category first.'}</p> : null}{visible.map((place)=><button type="button" key={place.id} className="discover-result" onClick={()=>onSelectPlace(place)}><span className="discover-result__icon" aria-hidden="true">{ICONS[place.categoryId] || '📍'}</span><span><strong>{place.name}</strong><small>{place.type} · {formatDistance(place.distanceFromRoute)} from route</small></span><b aria-hidden="true">↗</b></button>)}</div> : null}
     </aside>
   )
 }

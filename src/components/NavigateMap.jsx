@@ -27,12 +27,16 @@
 import { useEffect, useRef } from 'react'
 import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
+import 'leaflet.markercluster'
+import 'leaflet.markercluster/dist/MarkerCluster.css'
+import { maplibreGL } from '@maplibre/maplibre-gl-leaflet'
+import 'maplibre-gl/dist/maplibre-gl.css'
 import { TYPE_ICONS } from '../utils/constants.js'
 import { slugify } from '../utils/mapMath.js'
 
-const TILE_URL = 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png'
+const TILE_URL = 'https://tiles.openfreemap.org/styles/liberty'
 const TILE_ATTRIBUTION =
-  '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors'
+  '<a href="https://openfreemap.org">OpenFreeMap</a> &copy; <a href="https://openmaptiles.org/">OpenMapTiles</a> Data from <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
 
 // Hyderabad - where the college is. The map opens here.
 const DEFAULT_CENTER = [17.385, 78.4867]
@@ -61,18 +65,14 @@ function userIcon() {
   })
 }
 
-// A discovered place. It uses the colour of its group so you can tell a
-// cafe from a petrol pump just by looking at the map.
+// A fixed local icon table: place names and provider data never become HTML.
+const PLACE_ICONS = { restaurants: '🍜', cafes: '☕', bakeries: '🥐', shopping: '🛍️', attractions: '🏛️', parks: '🌳', entertainment: '🎬', hospitals: '🏥', atms: '💳', fuel: '⛽' }
 function placeIcon(place, isSelected) {
-  const glyph = place.categoryIcon || '📍'
-  const color = place.categoryColor || '#7c3aed'
-
+  const glyph = PLACE_ICONS[place.categoryId] || '📍'
   return L.divIcon({
-    className: `nm-pin nm-pin--place ${isSelected ? 'is-selected' : ''}`,
-    html: `<span class="nm-pin__bubble" style="background:${color}"><span class="nm-pin__glyph">${glyph}</span></span>`,
-    iconSize: [30, 30],
-    iconAnchor: [15, 30],
-    tooltipAnchor: [0, -26],
+    className: `discover-pin ${isSelected ? 'is-selected' : ''}`,
+    html: `<span class="discover-pin__circle">${glyph}</span>`,
+    iconSize: [42, 42], iconAnchor: [21, 21], tooltipAnchor: [0, -22],
   })
 }
 
@@ -124,17 +124,26 @@ export default function NavigateMap({
 
     const map = L.map(containerRef.current, {
       zoomControl: false,
+      maxZoom: 19,
       attributionControl: true,
       scrollWheelZoom: true,
     })
 
     map.attributionControl.setPosition('topright')
-    L.tileLayer(TILE_URL, { attribution: TILE_ATTRIBUTION, maxZoom: 19 }).addTo(map)
+    maplibreGL({ style: TILE_URL, attribution: TILE_ATTRIBUTION, interactive: false }).addTo(map)
     map.setView(DEFAULT_CENTER, DEFAULT_ZOOM)
 
     reportLayerRef.current = L.layerGroup().addTo(map)
     eventLayerRef.current = L.layerGroup().addTo(map)
-    placeLayerRef.current = L.layerGroup().addTo(map)
+    placeLayerRef.current = L.markerClusterGroup({
+      maxClusterRadius: 48,
+      showCoverageOnHover: false,
+      zoomToBoundsOnClick: true,
+      spiderfyOnMaxZoom: true,
+      iconCreateFunction(cluster) {
+        return L.divIcon({ className: 'discover-cluster', html: `<span>${cluster.getChildCount()}</span>`, iconSize: [42, 42] })
+      },
+    }).addTo(map)
 
     map.on('click', (event) => {
       const handler = handlersRef.current.onMapClick
@@ -212,11 +221,12 @@ export default function NavigateMap({
       const marker = L.marker([place.lat, place.lng], {
         icon: placeIcon(place, isSelected),
         zIndexOffset: isSelected ? 500 : 0,
+        title: place.name || 'Place',
+        alt: place.name || 'Place',
       })
-      marker.bindTooltip(
-        `<strong>${place.name || 'Place'}</strong>${place.distanceFromRoute ? `<br>${Math.round(place.distanceFromRoute)} m from the route` : ''}`,
-        { direction: 'top', className: 'mrp-tooltip' },
-      )
+      const label = document.createElement('span')
+      label.textContent = place.name || 'Place'
+      marker.bindTooltip(label, { direction: 'top', className: 'mrp-tooltip' })
       marker.on('click', (clickEvent) => {
         L.DomEvent.stopPropagation(clickEvent)
         const handler = handlersRef.current.onPlaceClick
@@ -362,7 +372,7 @@ export default function NavigateMap({
 
     // If the page wants us to look at one particular place, do that first.
     if (focusPoint && hasPosition(focusPoint)) {
-      map.setView([focusPoint.lat, focusPoint.lng], focusPoint.zoom || 15, { animate: true })
+      map.setView([focusPoint.lat, focusPoint.lng], focusPoint.follow ? Math.max(map.getZoom(), 15) : (focusPoint.zoom || 15), { animate: true })
       return
     }
 

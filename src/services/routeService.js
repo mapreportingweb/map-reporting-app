@@ -1,3 +1,5 @@
+import { projectOnRoute } from '../utils/routeProgress.js'
+
 // ===========================================================================
 // routeService.js  --  turn two points into a real road route.
 //
@@ -114,16 +116,20 @@ async function askValhalla({ origin, destination, mode, vias = [] }) {
 
   const url = `${ENDPOINT}?json=${encodeURIComponent(JSON.stringify(payload))}`
 
-  const response = await fetch(url, { headers: { Accept: 'application/json' } })
-
-  if (!response.ok) {
-    throw new Error(`The routing service did not answer (${response.status}). Please try again.`)
+  const controller = new AbortController()
+  const timer = setTimeout(() => controller.abort(), 12000)
+  try {
+    const response = await fetch(url, { headers: { Accept: 'application/json' }, signal: controller.signal })
+    if (!response.ok) throw new Error(`The routing service did not answer (${response.status}). Please try again.`)
+    const data = await response.json()
+    if (data.error) throw new Error(data.error)
+    return data
+  } catch (error) {
+    if (error?.name === 'AbortError') throw new Error('Routing timed out. Check your connection and try again.')
+    throw error
+  } finally {
+    clearTimeout(timer)
   }
-
-  const data = await response.json()
-  if (data.error) throw new Error(data.error)
-
-  return data
 }
 
 /** Turn the raw Valhalla answer into the small object our page uses. */
@@ -137,7 +143,9 @@ function toRoute(data, id, label) {
   const steps = []
 
   trip.legs.forEach((leg) => {
-    leg.maneuvers.forEach((maneuver) => {
+    const shape = decodePolyline(leg.shape)
+    const offset = geometry.length
+    ;(leg.maneuvers || []).forEach((maneuver) => {
       steps.push({
         instruction: maneuver.instruction || 'Continue',
         street: Array.isArray(maneuver.street_names) ? maneuver.street_names.join(', ') : '',
@@ -145,9 +153,9 @@ function toRoute(data, id, label) {
         durationMin: Math.round(Number(maneuver.time || 0) / 60),
         type: maneuver.type,
         travelMode: maneuver.travel_mode || '',
+        shapeIndex: Number.isInteger(maneuver.begin_shape_index) ? offset + maneuver.begin_shape_index : null,
       })
     })
-    const shape = decodePolyline(leg.shape)
     geometry.push(...shape)
   })
 
@@ -212,6 +220,9 @@ export async function getRouteOptions({ origin, destination, mode = 'driving', v
   const direct = await getRoute({ origin, destination, mode, vias })
   const options = [direct]
 
+  // Do not add artificial waypoints after user-selected stops.
+  if (vias.length) return options
+
   const sideRoutes = [
     offsetPoint(origin, destination, 450, 1),
     offsetPoint(origin, destination, 800, -1),
@@ -226,9 +237,16 @@ export async function getRouteOptions({ origin, destination, mode = 'driving', v
         vias: [...vias, sideRoutes[index]],
       })
 
-      // Throw away anything that is basically the same road as the direct one.
-      const tooSimilar =
-        Math.abs(candidate.distanceKm - direct.distanceKm) < Math.max(0.15, direct.distanceKm * 0.03)
+      // Compare sampled roads, not only lengths: two different routes can
+      // have nearly identical distances. Avoid listing the same road twice.
+      const sample = candidate.geometry.filter((_, i) => i % Math.max(1, Math.floor(candidate.geometry.length / 15)) === 0)
+      const different = sample.filter(([lat, lng]) => {
+        const match = projectOnRoute({ lat, lng }, direct.geometry)
+        return match?.nearest && match.nearest.distance > 70
+      }).length
+      const tooSimilar = sample.length && direct.geometry.length > 1
+        ? different / sample.length < 0.2
+        : Math.abs(candidate.distanceKm - direct.distanceKm) < Math.max(0.15, direct.distanceKm * 0.03)
 
       if (!tooSimilar) {
         options.push({

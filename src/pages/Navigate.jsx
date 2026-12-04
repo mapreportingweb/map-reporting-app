@@ -5,7 +5,6 @@
  * top, and a side panel on the left (a bottom sheet on a phone).
  *
  * It reuses what you already built:
- *   useReports()            -> the same community reports
  *   getBrowserLocation()    -> the same "use my location" helper
  *   NavigateMap.jsx         -> the map (Stage 2a)
  *   searchPlaces()          -> free place search (Stage 2a)
@@ -21,21 +20,16 @@
  * =========================================================================== */
 
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Link } from 'react-router-dom'
 import NavigateMap from '../components/NavigateMap.jsx'
 import SmartExplorePanel from '../components/SmartExplorePanel.jsx'
-import useReports from '../hooks/useReports.js'
 import { searchPlaces } from '../services/placeSearch.js'
 import { getRouteOptions, formatDuration, formatKm } from '../services/routeService.js'
 import {
   exploreAlongRoute,
-  enrichWithOpeningHours,
   measureRealDetours,
-  loadRatings,
-  DEFAULT_CATEGORY_IDS,
 } from '../services/exploreService.js'
 import { getBrowserLocation } from '../utils/geo.js'
-import { formatDateTime } from '../utils/mapMath.js'
+import { projectOnRoute } from '../utils/routeProgress.js'
 
 // The travel modes. The free routing engine can do these three.
 // Public transport is NOT available without a paid Google Maps key, so it is
@@ -47,7 +41,6 @@ const TRAVEL_MODES = [
 ]
 
 export default function NavigatePage() {
-  const { reports, loading, error } = useReports()
 
   // ---- the two ends of the journey ----
   const [origin, setOrigin] = useState(null) // { name, address, lat, lng }
@@ -79,10 +72,89 @@ export default function NavigatePage() {
   const [userLocation, setUserLocation] = useState(null)
   const [locating, setLocating] = useState(false)
   const [locationError, setLocationError] = useState('')
-  const [selectedReport, setSelectedReport] = useState(null)
   const [fitKey, setFitKey] = useState('')
   // which tab of the side panel is open: the route list or the turn-by-turn steps
   const [panelView, setPanelView] = useState('routes')
+  const [panelOpen, setPanelOpen] = useState(false)
+  const [trackingState, setTrackingState] = useState('idle')
+  const [trackingError, setTrackingError] = useState('')
+  const [guidanceStep, setGuidanceStep] = useState(0)
+  const [rerouting, setRerouting] = useState(false)
+  const [guidanceNote, setGuidanceNote] = useState('')
+  const [rerouteStart, setRerouteStart] = useState(null)
+  const progressRef = useRef({ along: 0, index: 0, initialized: false, lastPosition: null, lastFixTimestamp: null, offCount: 0, offSince: 0, lastReroute: 0 })
+  const rerouteBusy = useRef(false)
+  const routeInputRef = useRef('')
+  const activeRouteRef = useRef(null)
+  const trackingWatch = useRef(null)
+  const trackingGeneration = useRef(0)
+
+  // Always stop GPS when leaving the page, even while waiting for permission.
+  useEffect(() => () => {
+    trackingGeneration.current += 1
+    if (trackingWatch.current !== null && navigator.geolocation) {
+      navigator.geolocation.clearWatch(trackingWatch.current)
+      trackingWatch.current = null
+    }
+  }, [])
+
+  function stopTracking() {
+    trackingGeneration.current += 1
+    if (trackingWatch.current !== null && navigator.geolocation) {
+      navigator.geolocation.clearWatch(trackingWatch.current)
+      trackingWatch.current = null
+    }
+    setTrackingState('idle')
+    setTrackingError('')
+    setUserLocation(null)
+    setRerouting(false)
+    setGuidanceNote('')
+    rerouteBusy.current = false
+    setFocusPoint(null)
+  }
+
+  function startTracking() {
+    if (trackingWatch.current !== null) return
+    setTrackingError('')
+    if (!window.isSecureContext || !navigator.geolocation) {
+      setTrackingError('Location needs HTTPS and a browser that supports GPS.')
+      return
+    }
+    const generation = ++trackingGeneration.current
+    setTrackingState('waiting')
+    if (!wideScreen) setPanelOpen(false)
+    try {
+      trackingWatch.current = navigator.geolocation.watchPosition(
+        (position) => {
+          if (generation !== trackingGeneration.current) return
+          const { latitude: lat, longitude: lng, accuracy } = position.coords
+          if (!Number.isFinite(lat) || !Number.isFinite(lng)) return
+          setUserLocation({ lat, lng, accuracy, timestamp: position.timestamp })
+          setFocusPoint({ lat, lng, follow: true })
+          setTrackingState('active')
+          setTrackingError('')
+        },
+        (err) => {
+          if (generation !== trackingGeneration.current) return
+          if (err.code === 1) {
+            if (trackingWatch.current !== null) navigator.geolocation.clearWatch(trackingWatch.current)
+            trackingWatch.current = null
+            trackingGeneration.current += 1
+            setTrackingState('idle')
+            setTrackingError('Location permission was denied. Allow location in your browser settings and try again.')
+          } else {
+            setTrackingState('waiting')
+            setTrackingError(err.code === 3 ? 'GPS is taking too long. Still trying…' : 'GPS is unavailable. Still trying…')
+          }
+        },
+        { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 },
+      )
+    } catch {
+      trackingWatch.current = null
+      setTrackingState('idle')
+      setTrackingError('Could not start location tracking. Check your browser settings.')
+    }
+  }
 
   // ---- Stage 4: the places that are on the way ----
   const [exploreOpen, setExploreOpen] = useState(false)
@@ -90,7 +162,10 @@ export default function NavigatePage() {
   const [exploreLoading, setExploreLoading] = useState(false)
   const [exploreProgress, setExploreProgress] = useState(null)
   const [exploreError, setExploreError] = useState('')
-  const [activeCategoryIds, setActiveCategoryIds] = useState(DEFAULT_CATEGORY_IDS)
+  const [activeCategoryIds, setActiveCategoryIds] = useState([])
+  const [exploreQuery, setExploreQuery] = useState('')
+  const [exploreRevision, setExploreRevision] = useState(0)
+  const exploreRequest = useRef(0)
   const [exploreRadius, setExploreRadius] = useState(1000)
   const [exploreSort, setExploreSort] = useState('nearest')
   const [selectedPlace, setSelectedPlace] = useState(null)
@@ -204,6 +279,7 @@ export default function NavigatePage() {
       .then((found) => {
         if (cancelled) return
         setRoutes(found)
+        setRerouteStart(null)
         setSelectedRouteId(found[0]?.id || '')
         // Remember the journey time without any stop, so we can work out
         // exactly how much a stop adds.
@@ -229,6 +305,97 @@ export default function NavigatePage() {
 
   // The route the user has chosen.
   const activeRoute = routes.find((route) => route.id === selectedRouteId) || routes[0] || null
+
+  activeRouteRef.current = activeRoute
+  routeInputRef.current = JSON.stringify([origin, destination, mode, stopsKey])
+
+  // Reset progress when the selected geometry changes. Keep the reroute
+  // cooldown across a successful reroute to avoid repeated requests.
+  useEffect(() => {
+    const lastReroute = progressRef.current.lastReroute
+    progressRef.current = { along: 0, index: 0, initialized: false, lastPosition: null, lastFixTimestamp: null, offCount: 0, offSince: 0, lastReroute }
+    setGuidanceStep(0)
+  }, [activeRoute])
+
+  useEffect(() => {
+    if (trackingState !== 'active' || !userLocation || !activeRoute || !destination || routeLoading || rerouting) return
+    const accuracy = Number(userLocation.accuracy)
+    // GPS can be wildly inaccurate indoors: do not advance or reroute on it.
+    if (!Number.isFinite(accuracy) || accuracy > 50) {
+      setGuidanceNote('Waiting for a more accurate GPS signal.')
+      return
+    }
+    const now = Date.now()
+    if (!Number.isFinite(userLocation.timestamp) || now - userLocation.timestamp > 30000) {
+      setGuidanceNote('Waiting for a fresh GPS location.')
+      return
+    }
+    const state = progressRef.current
+    // State updates such as a failed reroute must not count as new GPS fixes.
+    if (state.lastFixTimestamp === userLocation.timestamp) return
+    state.lastFixTimestamp = userLocation.timestamp
+    const moved = state.lastPosition ? Math.hypot(
+      (userLocation.lat - state.lastPosition.lat) * 111320,
+      (userLocation.lng - state.lastPosition.lng) * 111320 * Math.cos(userLocation.lat * Math.PI / 180),
+    ) : 0
+    const limit = state.initialized ? state.along + Math.max(300, moved * 1.75 + 120) : Infinity
+    const result = projectOnRoute(userLocation, activeRoute.geometry, limit)
+    state.lastPosition = { lat: userLocation.lat, lng: userLocation.lng }
+    if (!result?.nearest) { setGuidanceNote('Route geometry unavailable for live guidance.'); return }
+    const threshold = Math.max(75, accuracy * 2 + 20)
+    if (result.nearest.distance > threshold) {
+      state.offCount += 1
+      if (!state.offSince) state.offSince = now
+      setGuidanceNote('You may be off the route; checking GPS…')
+      if (state.offCount < 3 || now - state.offSince < 10000 || now - state.lastReroute < 60000 || rerouteBusy.current) return
+      state.lastReroute = now
+      state.offCount = 0
+      state.offSince = 0
+      rerouteBusy.current = true
+      setRerouting(true)
+      setGuidanceNote('Off route — finding a new route…')
+      const generation = trackingGeneration.current
+      const inputs = routeInputRef.current
+      const oldRoute = activeRoute
+      const from = { lat: userLocation.lat, lng: userLocation.lng, name: 'Current location' }
+      getRouteOptions({ origin: from, destination, mode, vias: stops.map(({ lat, lng }) => ({ lat, lng })) })
+        .then((found) => {
+          if (generation !== trackingGeneration.current || inputs !== routeInputRef.current || oldRoute !== activeRouteRef.current) return
+          if (!found.length) throw new Error('No route found')
+          setRoutes(found)
+          setSelectedRouteId(found[0].id)
+          setRerouteStart(from)
+          setGuidanceNote(stops.length ? 'Route updated. All selected stops remain on the route.' : 'Route updated from your current location.')
+        })
+        .catch(() => {
+          if (generation === trackingGeneration.current && inputs === routeInputRef.current && oldRoute === activeRouteRef.current) setGuidanceNote('Could not reroute. Showing the previous route; check your connection.')
+        })
+        .finally(() => {
+          if (generation === trackingGeneration.current) { rerouteBusy.current = false; setRerouting(false) }
+        })
+      return
+    }
+    state.offCount = 0
+    state.offSince = 0
+    const match = result.near
+    if (!match || match.distance > Math.max(35, accuracy * 2)) {
+      setGuidanceNote('Position unclear; directions are paused.')
+      return
+    }
+    // Do not jump backwards or jump far forward at an overlapping road.
+    state.initialized = true
+    state.along = Math.max(state.along, match.along)
+    state.index = Math.max(state.index, match.index)
+    if (!activeRoute.steps.some((step) => Number.isInteger(step.shapeIndex))) {
+      setGuidanceNote('Live direction progress is unavailable for this route.')
+      setGuidanceStep(-1)
+      return
+    }
+    let next = activeRoute.steps.findIndex((step, i) => i > 0 && Number.isInteger(step.shapeIndex) && step.shapeIndex > state.index + 0.05)
+    if (next < 0) next = Math.max(0, activeRoute.steps.length - 1)
+    setGuidanceStep(next)
+    setGuidanceNote('Directions are approximate. Follow road signs.')
+  }, [trackingState, userLocation, activeRoute, destination, mode, stopsKey, routeLoading, rerouting])
 
   // The shapes of every route we found. This is remembered so the map is not
   // redrawn on every single render.
@@ -331,83 +498,49 @@ export default function NavigatePage() {
   // STAGE 4 - find the places that are beside the route.
   // ------------------------------------------------------------------
 
-  /** Do the actual search. The results arrive little by little. */
-  async function runExplore(geometry, travelMode) {
-    setExploreLoading(true)
+  // A single selected category is searched at a time; old search callbacks
+  // cannot replace newer results after a change of category or route.
+  useEffect(() => {
+    const request = ++exploreRequest.current
+    const current = () => exploreRequest.current === request
+    setPlaces([])
     setExploreError('')
-
-    try {
-      const found = await exploreAlongRoute({
-        geometry,
-        mode: travelMode,
-        categoryIds: activeCategoryIds,
-        // We always look a little wider and let the user narrow it down
-        // afterwards, so moving the slider is instant.
-        radius: 1500,
-        onProgress: (info) => {
-          setExploreProgress(info)
-          setPlaces(info.places)
-        },
-      })
-
+    setExploreProgress(null)
+    if (!exploreOpen || !activeRoute || !activeCategoryIds.length) {
+      setExploreLoading(false)
+      return () => { exploreRequest.current += 1 }
+    }
+    setExploreLoading(true)
+    const geometry = activeRoute.geometry
+    exploreAlongRoute({
+      geometry, mode, categoryIds: activeCategoryIds, radius: 1500,
+      isCancelled: () => !current(),
+      onProgress: (info) => { if (current()) { setExploreProgress(info); setPlaces(info.places) } },
+    }).then((found) => {
+      if (!current()) return
       setPlaces(found.places)
       setExploreProgress(null)
+      if (found.failures) setExploreError('Some results could not be loaded. Try again to refresh.')
+      measureRealDetours(found.places, geometry, mode, { limit: 8, onUpdate: (updated) => {
+        if (current()) setPlaces((prev) => prev.map((item) => item.id === updated.id ? { ...item, ...updated } : item))
+      } })
+    }).catch(() => {
+      if (current()) { setExploreError('Could not load places. Check your connection and try again.'); setExploreProgress(null) }
+    }).finally(() => { if (current()) setExploreLoading(false) })
+    return () => { exploreRequest.current += 1 }
+  }, [exploreOpen, activeRoute, mode, activeCategoryIds, exploreRevision])
 
-      // Work out the REAL detour time for the closest places, using the
-      // routing engine. This replaces the rough guess.
-      measureRealDetours(found.places, geometry, travelMode, {
-        limit: 8,
-        onUpdate: (updated) => {
-          setPlaces((prev) => prev.map((item) => (item.id === updated.id ? { ...item, ...updated } : item)))
-        },
-      })
-
-      // Opening hours take a moment - they come from a slower service.
-      enrichWithOpeningHours(found.places, {
-        limit: 8,
-        onUpdate: (updated) => {
-          setPlaces((prev) => prev.map((item) => (item.id === updated.id ? { ...item, ...updated } : item)))
-        },
-      })
-
-      // Star ratings only exist if a rating provider has been set up.
-      loadRatings(found.places, { limit: 12 }).then(() => {
-        setPlaces((prev) => prev.map((item) => ({ ...item })))
-      })
-    } catch (err) {
-      setExploreError(err?.message || 'Could not look for places along the route.')
-      setExploreProgress(null)
-    } finally {
-      setExploreLoading(false)
-    }
-  }
-
-  /** The user pressed "Explore along this route". */
   function handleExplore() {
     if (!activeRoute) return
     setExploreOpen(true)
+    if (!wideScreen) setPanelOpen(false)
     setFocusPoint(null)
-    runExplore(activeRoute.geometry, mode)
   }
 
-  // If the route changes while the panel is open, look again.
-  useEffect(() => {
-    if (!exploreOpen || !activeRoute) return undefined
-    let cancelled = false
-    const timer = setTimeout(() => {
-      if (!cancelled) runExplore(activeRoute.geometry, mode)
-    }, 400)
-    return () => {
-      cancelled = true
-      clearTimeout(timer)
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [exploreOpen, activeRoute?.id, mode])
-
   function toggleCategory(categoryId) {
-    setActiveCategoryIds((prev) =>
-      prev.includes(categoryId) ? prev.filter((id) => id !== categoryId) : [...prev, categoryId],
-    )
+    setActiveCategoryIds((prev) => prev.includes(categoryId) ? [] : [categoryId])
+    setSelectedPlace(null)
+    setExploreQuery('')
   }
 
   function handleSelectPlace(place) {
@@ -464,7 +597,7 @@ export default function NavigatePage() {
   const visibleSteps = activeRoute
     ? showAllSteps
       ? activeRoute.steps
-      : activeRoute.steps.slice(0, 6)
+      : activeRoute.steps.slice(trackingState === 'active' ? Math.max(0, guidanceStep) : 0, (trackingState === 'active' ? Math.max(0, guidanceStep) : 0) + 6)
     : []
 
   const firstStep = activeRoute?.steps?.[0] || null
@@ -475,18 +608,16 @@ export default function NavigatePage() {
         {/* ---------------- THE MAP ---------------- */}
         <div className="nav-page__map">
           <NavigateMap
-            reports={reports}
-            origin={origin}
+            origin={rerouteStart || origin}
             destination={destination}
             userLocation={userLocation}
             routeLine={activeRoute ? activeRoute.geometry : null}
             routeOptions={routeGeometries}
-            places={places}
+            places={exploreOpen ? places.filter((place) => activeCategoryIds.includes(place.categoryId) && (place.distanceFromRoute ?? Infinity) <= exploreRadius && (!exploreQuery.trim() || `${place.name} ${place.type} ${place.address}`.toLowerCase().includes(exploreQuery.trim().toLowerCase()))) : []}
             selectedPlaceId={selectedPlace ? selectedPlace.id : ''}
             focusPoint={focusPoint}
             mapPadding={mapPadding}
             fitKey={fitKey}
-            onReportClick={(report) => setSelectedReport(report)}
             onPlaceClick={(place) => handleSelectPlace(place)}
           />
 
@@ -497,7 +628,7 @@ export default function NavigatePage() {
             aria-label="Use my current location"
             title="Use my current location"
           >
-            🎯
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>
           </button>
 
           <h2 className="nav-map-title">
@@ -505,8 +636,12 @@ export default function NavigatePage() {
               <path d="M12 2c3.9 0 7 3 7 6.8 0 4.7-7 13.2-7 13.2S5 13.5 5 8.8C5 5 8.1 2 12 2Z" />
               <circle cx="12" cy="8.6" r="2.4" />
             </svg>
-            {destination?.name || origin?.name || 'Hyderabad'}
+            {destination?.name ? `To ${destination.name}` : origin?.name || 'Hyderabad'}
           </h2>
+
+          {exploreOpen && trackingState !== 'idle' ? (
+            <button type="button" className="nav-tracking-stop-overlay" onClick={stopTracking}>Stop tracking</button>
+          ) : null}
 
           {exploreOpen ? (
             <SmartExplorePanel
@@ -533,6 +668,9 @@ export default function NavigatePage() {
               onRemoveStop={handleRemoveStop}
               stopExtraMinutes={stopExtraMinutes}
               mode={mode}
+              query={exploreQuery}
+              onQueryChange={setExploreQuery}
+              onRetry={() => setExploreRevision((value) => value + 1)}
             />
           ) : null}
 
@@ -568,7 +706,7 @@ export default function NavigatePage() {
                 <strong>{activeRoute ? formatKm(activeRoute.distanceKm) : '—'}</strong>
               </div>
               <div>
-                <span>Duration</span>
+                <span>Est. time</span>
                 <strong>{activeRoute ? formatDuration(activeRoute.durationMin) : '—'}</strong>
               </div>
               <div>
@@ -580,7 +718,24 @@ export default function NavigatePage() {
         </div>
 
         {/* ---------------- THE ROUTES PANEL ---------------- */}
-        <aside className="nav-page__panel">
+        <aside className={`nav-page__panel ${panelOpen ? 'is-expanded' : 'is-collapsed'} ${exploreOpen ? 'is-exploring' : ''}`} aria-label="Route planner">
+          <button type="button" className="nav-sheet-toggle" aria-expanded={panelOpen} aria-controls="route-planner-content" onClick={() => setPanelOpen((value) => !value)}>
+            <span className="nav-sheet-toggle__handle" aria-hidden="true" />
+            <span className="nav-sheet-toggle__content"><span className="nav-sheet-toggle__pin" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M12 21s7-7 7-12a7 7 0 1 0-14 0c0 5 7 12 7 12Z"/><circle cx="12" cy="9" r="2.3"/></svg></span><span><strong>{activeRoute ? `${origin?.name} → ${destination?.name}` : 'Where would you like to go?'}</strong><small>{activeRoute ? `${formatDuration(activeRoute.durationMin)} estimate · ${formatKm(activeRoute.distanceKm)} · ${activeMode?.label}` : 'Choose a start and destination'}</small></span><span className="nav-sheet-toggle__action">{panelOpen ? 'Close' : 'Plan route'}</span></span>
+          </button>
+          {(activeRoute || trackingState !== 'idle' || trackingError) ? (
+            <div className="nav-tracking" role="region" aria-label="Live location tracking">
+              <div className="nav-tracking__info" role="status" aria-live="polite">
+                <strong>{trackingState === 'active' ? (activeRoute?.steps?.[guidanceStep]?.instruction ? `Next: ${activeRoute.steps[guidanceStep].instruction}` : 'Following your location') : trackingState === 'waiting' ? 'Finding your location…' : 'Follow your location'}</strong>
+                <span>{trackingError || (trackingState === 'active' ? (guidanceNote || 'Following your phone') : 'GPS sent to routing service on reroute · keep page open')}</span>
+              </div>
+              <button type="button" className={`nav-tracking__button ${trackingState !== 'idle' ? 'is-stop' : ''}`} onClick={trackingState !== 'idle' ? stopTracking : startTracking} disabled={trackingState === 'idle' && !activeRoute}>
+                {trackingState !== 'idle' ? 'Stop' : 'Start'}
+              </button>
+            </div>
+          ) : null}
+          {activeRoute ? <button type="button" className="discover-entry" onClick={handleExplore}><span aria-hidden="true">✦</span><span><strong>Explore along your route</strong><small>Find cafés, food, fuel & more</small></span><span aria-hidden="true">→</span></button> : null}
+          <div id="route-planner-content" className="nav-sheet-content">
           <header className="nav-panel__head">
             <span className="nav-panel__mark" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
@@ -589,9 +744,7 @@ export default function NavigatePage() {
               </svg>
             </span>
             <h1 className="nav-panel__title">Routes</h1>
-            <span className="nav-panel__count">
-              {!loading && !error ? `${reports.length} pins` : ''}
-            </span>
+
           </header>
 
           {/* search box */}
@@ -751,6 +904,7 @@ export default function NavigatePage() {
 
           {panelView === 'routes' ? (
             <div className="nav-route-list">
+              {routes.length ? <p className="nav-note">Estimated times use no live traffic; routes may not be the fastest in current conditions.</p> : null}
               {routeLoading ? <p className="nav-note">Finding the best road route…</p> : null}
               {!routeLoading && routeError ? <p className="nm-note nm-note--warn">{routeError}</p> : null}
               {!routeLoading && !routeError && routes.length === 0 ? (
@@ -771,7 +925,7 @@ export default function NavigatePage() {
                         </strong>
                       </div>
                       <span className={`route-card__chip route-card__chip--${index === 0 ? 'fast' : 'alt'}`}>
-                        {index === 0 ? 'FASTEST' : 'ALTERNATE'}
+                        {index === 0 ? 'QUICKEST EST.' : 'ALTERNATE'}
                       </span>
                     </div>
 
@@ -787,7 +941,7 @@ export default function NavigatePage() {
                             <strong>{formatKm(route.distanceKm)}</strong>
                           </div>
                           <div>
-                            <span>Duration</span>
+                            <span>Est. time</span>
                             <strong>{formatDuration(route.durationMin)}</strong>
                           </div>
                           <div>
@@ -805,8 +959,8 @@ export default function NavigatePage() {
                             🧭
                           </span>
                           <span className="route-card__extra-text">
-                            <span>First turn</span>
-                            <strong>{firstStep ? firstStep.instruction : 'Start on the road'}</strong>
+                            <span>{trackingState === 'active' ? 'Next instruction' : 'First turn'}</span>
+                            <strong>{trackingState === 'active' ? (activeRoute?.steps?.[guidanceStep]?.instruction || 'Directions unavailable') : firstStep ? firstStep.instruction : 'Start on the road'}</strong>
                           </span>
                           <button
                             type="button"
@@ -833,7 +987,7 @@ export default function NavigatePage() {
                         className="route-card__expand"
                         onClick={() => setSelectedRouteId(route.id)}
                       >
-                        {formatDuration(route.durationMin)} · {formatKm(route.distanceKm)}
+                        {formatDuration(route.durationMin)} · {formatKm(route.distanceKm)}{routes[0] ? ` · ${Math.max(0, route.durationMin - routes[0].durationMin)} min vs fastest` : ''}
                       </button>
                     )}
                   </article>
@@ -909,27 +1063,6 @@ export default function NavigatePage() {
             </div>
           )}
 
-          {selectedReport ? (
-            <div className="nm-report-card">
-              {selectedReport.photoUrl ? (
-                <img src={selectedReport.photoUrl} alt="" className="nm-report-card__photo" />
-              ) : null}
-              <strong>{selectedReport.title}</strong>
-              <span className="nm-report-card__meta">
-                {selectedReport.type} · {selectedReport.status}
-              </span>
-              <p>{selectedReport.description}</p>
-              <span className="nm-report-card__meta">{selectedReport.locationName}</span>
-              <span className="nm-report-card__meta">{formatDateTime(selectedReport.reportedAt)}</span>
-              <Link to={`/reports/${selectedReport.id}`} className="btn btn--primary btn--block">
-                Open full report
-              </Link>
-            </div>
-          ) : null}
-
-          <div className="nm-panel-foot">
-            {loading ? <p className="nm-note">Loading community reports…</p> : null}
-            {error ? <p className="nm-note nm-note--warn">Could not load reports: {error}</p> : null}
           </div>
         </aside>
       </div>

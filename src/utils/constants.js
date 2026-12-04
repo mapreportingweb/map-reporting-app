@@ -26,6 +26,7 @@ export const NAV_LINKS = [
   { to: '/', label: 'Home' },
   { to: '/map', label: 'Map' },
   { to: '/navigate', label: 'Navigate' },
+  { to: '/transport', label: 'Transport' },
   { to: '/reports', label: 'Reports' },
   { to: '/news', label: 'News' },
   { to: '/events', label: 'Events' },

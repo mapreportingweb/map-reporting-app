@@ -404,6 +404,7 @@ export async function exploreAlongRoute({
   categoryIds = DEFAULT_CATEGORY_IDS,
   radius = 1200,
   onProgress,
+  isCancelled = () => false,
 } = {}) {
   if (!Array.isArray(geometry) || geometry.length < 2) {
     return { places: [], tiles: 0 }
@@ -414,6 +415,7 @@ export async function exploreAlongRoute({
 
   const found = new Map()
   let done = 0
+  let failures = 0
   const total = wanted.length * tiles.length
 
   // All the little searches we have to do, one per group per tile.
@@ -430,7 +432,7 @@ export async function exploreAlongRoute({
   let cursor = 0
 
   async function worker() {
-    while (cursor < jobs.length) {
+    while (cursor < jobs.length && !isCancelled()) {
       const job = jobs[cursor]
       cursor += 1
 
@@ -458,9 +460,9 @@ export async function exploreAlongRoute({
           })
         })
       } catch {
-        // One failed search must not break the whole thing.
+        failures += 1
       }
-
+      if (isCancelled()) return
       done += 1
       if (onProgress) {
         onProgress({
@@ -481,7 +483,8 @@ export async function exploreAlongRoute({
     (a, b) => a.distanceFromRoute - b.distanceFromRoute,
   )
 
-  return { places, tiles: tiles.length }
+  if (total && failures === total) throw new Error('Places service unavailable')
+  return { places, tiles: tiles.length, failures }
 }
 
 /* -------------------------------------------------------------------------- */
