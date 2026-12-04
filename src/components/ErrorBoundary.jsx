@@ -41,8 +41,7 @@ export default class ErrorBoundary extends Component {
         <div className="page-error">
           <h2>😕 This part of the page ran into a problem</h2>
           <p>
-            Nothing is lost — your reports and events are safe in the database.
-            Just press the button to reload and try again.
+            The page could not load. Unsaved changes may be lost; reload to try again.
           </p>
           <p className="page-error__detail">{this.state.message}</p>
           <button

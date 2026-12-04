@@ -5,6 +5,7 @@ import Loader from '../components/Loader.jsx'
 import EmptyState from '../components/EmptyState.jsx'
 import useAsyncData from '../hooks/useAsyncData.js'
 import { getEvents } from '../services/api.js'
+import { isPastEvent } from '../utils/calendar.js'
 
 // ---------------------------------------------------------------------------
 // EVENTS PAGE  (Step 3 of the plan)
@@ -15,10 +16,10 @@ export default function Events() {
   const [tab, setTab] = useState('Upcoming') // 'Upcoming' | 'Past'
 
   const { upcoming, past } = useMemo(() => {
-    const isPast = (event) => String(event.status || '').toLowerCase() === 'past'
+    const isPast = isPastEvent
     return {
       upcoming: events.filter((event) => !isPast(event)),
-      past: events.filter(isPast),
+      past: events.filter((event) => isPast(event)),
     }
   }, [events])
 
@@ -33,11 +34,10 @@ export default function Events() {
       />
 
       <div className="design-section-title"><h2>Browse events</h2></div>
-      <div className="tabs design-event-tabs" role="tablist">
+      <div className="tabs design-event-tabs" aria-label="Event period">
         <button
           type="button"
-          role="tab"
-          aria-selected={tab === 'Upcoming'}
+          aria-pressed={tab === 'Upcoming'}
           className={tab === 'Upcoming' ? 'tab is-active' : 'tab'}
           onClick={() => setTab('Upcoming')}
         >
@@ -45,8 +45,7 @@ export default function Events() {
         </button>
         <button
           type="button"
-          role="tab"
-          aria-selected={tab === 'Past'}
+          aria-pressed={tab === 'Past'}
           className={tab === 'Past' ? 'tab is-active' : 'tab'}
           onClick={() => setTab('Past')}
         >

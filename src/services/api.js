@@ -198,8 +198,12 @@ export async function getReportById(id) {
   const report = toReport(snapshot)
 
   // One report only, so we can afford to fetch its photo.
-  const photo = await getDoc(doc(db, 'reportPhotos', id))
-  if (photo.exists()) report.photoUrl = photo.data().dataUrl || ''
+  try {
+    const photo = await getDoc(doc(db, 'reportPhotos', id))
+    if (photo.exists()) report.photoUrl = photo.data().dataUrl || ''
+  } catch {
+    report.photoReadWarning = 'The report loaded, but its photo could not be loaded. Refresh to try again.'
+  }
 
   return report
 }
@@ -258,6 +262,8 @@ export async function createReport(input) {
   }
   const ownerUid = user.uid
   const reportedAt = new Date().toISOString()
+  // Validate/process before creating the report to avoid partial saves on invalid input.
+  const preparedPhoto = input.photoFile ? await uploadReportPhoto(input.photoFile) : ''
 
   // 1. Save the report itself.
   //    reportedAt is saved as TEXT, not serverTimestamp(), on purpose:
@@ -287,15 +293,14 @@ export async function createReport(input) {
   //    in its own collection means the map stays fast and only the details
   //    page - which loads one report - pulls a photo down.
   let photoUrl = ''
-  if (input.photoFile) {
+  let photoWarning = ''
+  if (preparedPhoto) {
     try {
-      photoUrl = await uploadReportPhoto(input.photoFile)
-      if (photoUrl) {
-        await setDoc(doc(db, 'reportPhotos', created.id), { dataUrl: photoUrl })
-      }
+      await setDoc(doc(db, 'reportPhotos', created.id), { dataUrl: preparedPhoto })
+      photoUrl = preparedPhoto
     } catch (error) {
-      // The report is already saved. A failed photo should not lose it.
       console.warn('Photo could not be saved:', error?.message)
+      photoWarning = 'Your report was saved, but the photo could not be saved. Retry the photo below; do not submit the report again.'
     }
   }
 
@@ -309,12 +314,23 @@ export async function createReport(input) {
     lng: Number(input.lng),
     locationName: input.locationName || 'Location selected on map',
     photoUrl,
+    photoWarning,
     status: DEFAULT_STATUS,
     reportedBy: input.reportedBy || 'Anonymous',
     reportedAt,
     ownerUid,
     updatedAt: '',
   }
+}
+
+/** Retry a failed photo without creating another report. Firestore rules still enforce ownership. */
+export async function retryReportPhoto(id, file) {
+  if (!isFirebaseConfigured || !db) throw new Error('Photo retry needs a connected database.')
+  const user = await ensureSignedIn()
+  if (!user?.uid) throw new Error('Could not sign in. Please try again.')
+  const dataUrl = await uploadReportPhoto(file)
+  await setDoc(doc(db, 'reportPhotos', id), { dataUrl })
+  return dataUrl
 }
 
 // ===========================================================================

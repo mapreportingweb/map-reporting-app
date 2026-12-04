@@ -1,11 +1,14 @@
+import { lazy, Suspense } from 'react'
+import Loader from './components/Loader.jsx'
+import { isDemoMode } from './services/firebase.js'
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import Navbar from './components/Navbar.jsx'
 import Footer from './components/Footer.jsx'
 import ErrorBoundary from './components/ErrorBoundary.jsx'
 import Home from './pages/Home.jsx'
 import MapPage from './pages/MapPage.jsx'
-import NavigatePage from './pages/Navigate.jsx'
-import PublicTransport from './pages/PublicTransport.jsx'
+const NavigatePage = lazy(() => import('./pages/Navigate.jsx'))
+const PublicTransport = lazy(() => import('./pages/PublicTransport.jsx'))
 import Reports from './pages/Reports.jsx'
 import ReportDetails from './pages/ReportDetails.jsx'
 import ReportPage from './pages/ReportPage.jsx'
@@ -20,12 +23,13 @@ export default function App() {
   return (
     <div className="app-shell">
       <Navbar />
+      {isDemoMode && <div className="demo-banner" role="status"><strong>Demo mode</strong> · Sample information; reports are only saved in this browser, not shared.</div>}
 
       <main className="app-main">
         {/* The ErrorBoundary catches any mistake in any page, so a small
             bug shows a friendly message instead of a blank white screen. */}
         <ErrorBoundary>
-          <Routes>
+          <Suspense fallback={<Loader text="Loading page…" />}><Routes>
             <Route path="/" element={<Home />} />
             <Route path="/map" element={<MapPage />} />
             <Route path="/navigate" element={<NavigatePage />} />
@@ -43,7 +47,7 @@ export default function App() {
             <Route path="/events" element={<Events />} />
 
             <Route path="*" element={<NotFound />} />
-          </Routes>
+          </Routes></Suspense>
         </ErrorBoundary>
       </main>
 

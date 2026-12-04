@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
+import { Link, useNavigate, useParams, useLocation } from 'react-router-dom'
 import Loader from '../components/Loader.jsx'
 import EmptyState from '../components/EmptyState.jsx'
 import MiniMap from '../components/MiniMap.jsx'
@@ -20,6 +20,7 @@ import {
   hasConfirmedReport,
   toggleReportConfirmation,
   toggleFollowReport,
+  retryReportPhoto,
   isFollowingReport,
 } from '../services/api.js'
 import { REPORT_STATUSES } from '../utils/constants.js'
@@ -34,6 +35,9 @@ import { formatDateTime } from '../utils/mapMath.js'
 export default function ReportDetails() {
   const { id } = useParams()
   const navigate = useNavigate()
+  const routeLocation = useLocation()
+  const [photoWarning, setPhotoWarning] = useState(routeLocation.state?.photoWarning || '')
+  const [retryPhotoBusy, setRetryPhotoBusy] = useState(false)
 
   // Re-renders this page once we know which browser identity we are, so the
   // Edit / Delete buttons appear for the person who posted the report.
@@ -239,6 +243,24 @@ export default function ReportDetails() {
     }
   }
 
+  async function handleRetryPhoto(event) {
+    const file = event.target.files?.[0]
+    if (!file) return
+    setRetryPhotoBusy(true)
+    try {
+      const photoUrl = await retryReportPhoto(report.id, file)
+      setReport(previous => ({ ...previous, photoUrl }))
+      setPhotoWarning('')
+      setActionError('')
+      navigate(routeLocation.pathname, { replace: true, state: null })
+    } catch (error) {
+      setActionError(error?.message || 'The photo could not be saved. Try again.')
+    } finally {
+      event.target.value = ''
+      setRetryPhotoBusy(false)
+    }
+  }
+
   async function handleShare() {
     setShareMessage('')
     setShareFallbackUrl('')
@@ -341,6 +363,9 @@ export default function ReportDetails() {
           </header>
 
           {actionError ? <p className="alert alert--error">{actionError}</p> : null}
+
+          {report.photoReadWarning && <p className="alert alert--error" role="status">{report.photoReadWarning}</p>}
+          {photoWarning && <div className="alert alert--error" role="alert"><p>{photoWarning}</p><label>Choose photo to retry <input type="file" accept="image/*" disabled={retryPhotoBusy} onChange={handleRetryPhoto}/></label>{retryPhotoBusy && <p>Saving photo…</p>}</div>}
 
           {/* ---------- You are the moderator: change the status ---------- */}
           {iAmModerator ? (

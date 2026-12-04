@@ -29,6 +29,9 @@ export default function ReportPage() {
   const [lastSubmitted, setLastSubmitted] = useState(null)
   const [locating, setLocating] = useState(false)
   const [locationNote, setLocationNote] = useState('')
+  const [manualLat, setManualLat] = useState('')
+  const [manualLng, setManualLng] = useState('')
+  const [manualError, setManualError] = useState('')
 
   /** The map calls this with (lat, lng) — this is the Maps Team contract. */
   function handleMapClick(lat, lng) {
@@ -78,7 +81,7 @@ export default function ReportPage() {
       setSubmitting(false)
 
       // Show the new report's own page, the same as clicking a pin.
-      navigate(`/reports/${saved.id}`)
+      navigate(`/reports/${saved.id}`, { state: saved.photoWarning ? { photoWarning: saved.photoWarning } : null })
     } catch (error) {
       setSubmitting(false)
       setErrorMessage(error?.message || 'Could not save your report. Please try again.')
@@ -107,6 +110,8 @@ export default function ReportPage() {
             onMapClick={handleMapClick}            /* the Maps Team gives us lat/lng back */
             height="420px"
           />
+
+          <details className="manual-coordinates"><summary>Enter coordinates instead</summary><p>Enter latitude and longitude, then check the pin on the map.</p><div><label>Latitude <input type="number" step="any" value={manualLat} onChange={e=>setManualLat(e.target.value)} /></label><label>Longitude <input type="number" step="any" value={manualLng} onChange={e=>setManualLng(e.target.value)} /></label><button type="button" className="btn btn--outline" onClick={()=>{const lat=Number(manualLat),lng=Number(manualLng);if(!manualLat.trim()||!manualLng.trim()||!Number.isFinite(lat)||!Number.isFinite(lng)||lat < -90||lat > 90||lng < -180||lng > 180){setManualError('Enter a valid latitude and longitude.');return}setManualError('');handleMapClick(lat,lng)}}>Place pin</button></div>{manualError && <p role="alert">{manualError}</p>}</details>
 
           <div className="location-readout">
             {selectedLocation ? (

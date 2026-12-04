@@ -55,6 +55,9 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Run review-fix tests
+        run: npm test
+
       # 4. Create the finished website in the dist/ folder
       #
       #    The Firebase settings are read from GitHub repository secrets.

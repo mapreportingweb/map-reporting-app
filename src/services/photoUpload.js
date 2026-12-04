@@ -23,11 +23,11 @@ function fileToDataUrl(file) {
 
 /** Shrink big camera photos so the page (and the database) stays small. */
 function shrinkImage(dataUrl, maxWidth = 900, quality = 0.7) {
-  return new Promise((resolve) => {
+  return new Promise((resolve, reject) => {
     const image = new Image()
     image.onload = () => {
       try {
-        const scale = Math.min(1, maxWidth / image.width)
+        const scale = Math.min(1, maxWidth / Math.max(image.width, image.height))
         const canvas = document.createElement('canvas')
         canvas.width = Math.round(image.width * scale)
         canvas.height = Math.round(image.height * scale)
@@ -36,10 +36,10 @@ function shrinkImage(dataUrl, maxWidth = 900, quality = 0.7) {
         context.drawImage(image, 0, 0, canvas.width, canvas.height)
         resolve(canvas.toDataURL('image/jpeg', quality))
       } catch {
-        resolve(dataUrl) // if anything fails, just use the original
+        reject(new Error('Could not process the photo. Please choose another image.'))
       }
     }
-    image.onerror = () => resolve(dataUrl)
+    image.onerror = () => reject(new Error('Could not read this image. Please choose another photo.'))
     image.src = dataUrl
   })
 }
@@ -64,5 +64,7 @@ export async function uploadPhoto(file) {
   // return url
   // -----------------------------------------------------------------------
   const dataUrl = await fileToDataUrl(file)
-  return shrinkImage(dataUrl)
+  const resized = await shrinkImage(dataUrl)
+  if (resized.length > 900000) throw new Error('The processed photo is too large. Please choose a smaller image.')
+  return resized
 }

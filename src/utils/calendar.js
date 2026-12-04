@@ -12,8 +12,7 @@
  *   so in the file, which means the time shows up correctly even if you
  *   open the file in another country.
  *
- * The event is treated as ONE HOUR long, because the app does not store an
- * end time.
+ * An end time is added only when explicitly provided and valid.
  * =========================================================================== */
 
 // India Standard Time, in hours ahead of UTC.
@@ -21,33 +20,29 @@ const INDIA_UTC_OFFSET_HOURS = 5.5
 
 /** "2026-11-20" + "10:30 AM"  ->  a real Date (in UTC). */
 export function parseEventDateTime(dateText, timeText) {
-  const date = String(dateText || '').trim()
-  const time = String(timeText || '').trim()
+  const dateMatch = String(dateText || '').trim().match(/^(\d{4})-(\d{2})-(\d{2})$/)
+  const timeMatch = String(timeText || '').trim().match(/^(\d{1,2})(?::(\d{2}))?\s*(AM|PM)$/i)
+    || String(timeText || '').trim().match(/^(\d{1,2}):(\d{2})$/)
+  if (!dateMatch || !timeMatch) return null
+  const [,year,month,day] = dateMatch.map(Number)
+  let hours = Number(timeMatch[1]), minutes = Number(timeMatch[2] || 0)
+  const meridiem = (timeMatch[3] || '').toUpperCase()
+  if (minutes > 59 || (meridiem && (hours < 1 || hours > 12)) || (!meridiem && hours > 23)) return null
+  if (meridiem === 'PM' && hours < 12) hours += 12
+  if (meridiem === 'AM' && hours === 12) hours = 0
+  const check = new Date(Date.UTC(year, month - 1, day))
+  if (check.getUTCFullYear() !== year || check.getUTCMonth() !== month - 1 || check.getUTCDate() !== day) return null
+  return new Date(Date.UTC(year, month - 1, day, hours, minutes) - INDIA_UTC_OFFSET_HOURS * 60 * 60 * 1000)
+}
 
-  if (!date) return null
-
-  const parts = date.split('-').map((part) => Number(part))
-  if (parts.length !== 3 || parts.some((part) => Number.isNaN(part))) return null
-
-  const [year, month, day] = parts
-
-  let hours = 0
-  let minutes = 0
-
-  const match = time.match(/(\d{1,2})(?::(\d{2}))?\s*(AM|PM)?/i)
-  if (match) {
-    hours = Number(match[1])
-    minutes = Number(match[2] || 0)
-    const meridiem = (match[3] || '').toUpperCase()
-    if (meridiem === 'PM' && hours < 12) hours += 12
-    if (meridiem === 'AM' && hours === 12) hours = 0
-  }
-
-  // Move the local India time back to UTC.
-  const utc = new Date(Date.UTC(year, month - 1, day, hours, minutes))
-  utc.setTime(utc.getTime() - INDIA_UTC_OFFSET_HOURS * 60 * 60 * 1000)
-
-  return utc
+// Explicit Past wins; otherwise consider an event past only after its local
+// calendar day ends. With no end time, it might still be in progress today.
+export function isPastEvent(event, now = new Date()) {
+  if (String(event?.status || '').trim().toLowerCase() === 'past') return true
+  const match = String(event?.date || '').match(/^(\d{4})-(\d{2})-(\d{2})$/)
+  if (!match) return false
+  const day = parseEventDateTime(event.date, '11:59 PM')
+  return !!day && day.getTime() + 60000 <= now.getTime()
 }
 
 /** "2026-11-20T10:30:00Z" - the format an .ics file wants. */
@@ -74,7 +69,8 @@ export function buildEventIcs(event) {
   const start = parseEventDateTime(event.date, event.time)
   if (!start) return null
 
-  const end = new Date(start.getTime() + 60 * 60 * 1000) // one hour long
+  const end = event.endTime ? parseEventDateTime(event.endDate || event.date, event.endTime) : null
+  if (event.endTime && (!end || end <= start)) return null
 
   const name = escapeText(event.name || 'Community event')
   const description = escapeText(event.description || '')
@@ -90,7 +86,7 @@ export function buildEventIcs(event) {
     `UID:${event.id || name.replace(/\s+/g, '-')}@map-reporting-app`,
     `DTSTAMP:${toIcsDate(new Date())}`,
     `DTSTART:${toIcsDate(start)}`,
-    `DTEND:${toIcsDate(end)}`,
+    ...(end ? [`DTEND:${toIcsDate(end)}`] : []),
     `SUMMARY:${name}`,
   ]
 

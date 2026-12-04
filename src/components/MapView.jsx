@@ -7,7 +7,7 @@
  *
  * WHY LEAFLET AND NOT GOOGLE MAPS:
  *   * No API key, no Google Cloud account, no credit card, no billing.
- *   * Free for this kind of use, forever.
+ *   * Uses public mapping services; check their current terms and availability.
  *   * It looks and behaves like a normal map to your users.
  *
  * ---------------------------------------------------------------------------
@@ -134,6 +134,7 @@ export default function MapView({
       maxZoom: 19, // required before attaching a marker cluster
       attributionControl: true, // required by OpenStreetMap's licence
       scrollWheelZoom: false, // stops the map stealing the page scroll
+      zoomAnimation: false, // avoid pending zoom work after route transitions
     })
 
     maplibreGL({ style: TILE_URL, attribution: TILE_ATTRIBUTION, interactive: false }).addTo(map)
@@ -182,6 +183,7 @@ export default function MapView({
 
     return () => {
       clearTimeout(timer)
+      map.stop()
       map.remove() // Leaflet requires this or the <div> stays "used"
       mapRef.current = null
       clusterRef.current = null
@@ -257,9 +259,13 @@ export default function MapView({
         // shows the report name on hover, and a `title` would make the
         // browser draw a second, black tooltip on top of it.
         riseOnHover: true,
+        title: String(report.title || 'Report'),
+        alt: String(report.title || 'Report'),
       })
 
-      marker.bindTooltip(report.title, {
+      const tooltip = document.createElement('span')
+      tooltip.textContent = String(report.title || 'Report')
+      marker.bindTooltip(tooltip, {
         direction: 'top',
         className: 'mrp-tooltip',
       })

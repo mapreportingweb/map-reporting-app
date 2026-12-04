@@ -22,7 +22,7 @@ export default function Footer() {
         </div>
 
         <div className="footer__col">
-          <h4>Explore</h4>
+          <p className="footer-col-title">Explore</p>
           <div className="footer__links">
             <Link to="/map">Map</Link>
             <Link to="/reports">Reports</Link>
@@ -32,7 +32,7 @@ export default function Footer() {
         </div>
 
         <div className="footer__col">
-          <h4>Community</h4>
+          <p className="footer-col-title">Community</p>
           <div className="footer__links">
             <Link to="/report">Report something</Link>
             <Link to="/news">News</Link>
@@ -41,7 +41,7 @@ export default function Footer() {
         </div>
 
         <div className="footer__col">
-          <h4>Map data</h4>
+          <p className="footer-col-title">Map data</p>
           <div className="footer__links">
             <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">
               OpenStreetMap contributors

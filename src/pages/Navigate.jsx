@@ -604,6 +604,7 @@ export default function NavigatePage() {
 
   return (
     <div className="nav-page">
+      <h1 className="sr-only">Navigate</h1>
       <div className="nav-page__body">
         {/* ---------------- THE MAP ---------------- */}
         <div className="nav-page__map">
@@ -743,7 +744,7 @@ export default function NavigatePage() {
                 <path d="M3.5 12h17M12 3.5c3 3.2 3 13.8 0 17M12 3.5c-3 3.2-3 13.8 0 17" />
               </svg>
             </span>
-            <h1 className="nav-panel__title">Routes</h1>
+            <h2 className="nav-panel__title">Routes</h2>
 
           </header>
 

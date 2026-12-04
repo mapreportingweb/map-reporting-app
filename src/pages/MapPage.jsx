@@ -176,7 +176,7 @@ export default function MapPage() {
                 <StatusBadge status={selectedReport.status} />
               </div>
 
-              <h3>{selectedReport.title}</h3>
+              <h2>{selectedReport.title}</h2>
               <p className="report-preview__text">{selectedReport.description}</p>
 
               {selectedReport.photoUrl ? (
@@ -205,7 +205,7 @@ export default function MapPage() {
             </div>
           ) : (
             <>
-              <h3 className="card__title">Reports in this view</h3>
+              <h2 className="card__title">Reports in this view</h2>
               <p className="muted small">Choose a pin or select a report below.</p>
 
               {loading ? <Loader text="Loading reports…" /> : null}

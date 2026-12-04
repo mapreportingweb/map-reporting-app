@@ -98,7 +98,10 @@ export default function ReportForm({
 
   async function handleSubmit(event) {
     event.preventDefault()
-    if (!validate()) return
+    if (!validate()) {
+      requestAnimationFrame(() => document.querySelector('.report-form [aria-invalid="true"]')?.focus())
+      return
+    }
 
     await onSubmit({
       title: values.title,
@@ -114,7 +117,7 @@ export default function ReportForm({
 
   return (
     <form className="report-form" onSubmit={handleSubmit} noValidate>
-      {errorMessage ? <p className="alert alert--error">{errorMessage}</p> : null}
+      {errorMessage ? <p className="alert alert--error" role="alert">{errorMessage}</p> : null}
 
       {/* 1. Report type */}
       <div className="field">
@@ -135,11 +138,13 @@ export default function ReportForm({
           id="report-title"
           type="text"
           maxLength={80}
+          aria-invalid={Boolean(errors.title)}
+          aria-describedby={errors.title ? "report-title-error" : undefined}
           placeholder="e.g. Broken road near college gate"
           value={values.title}
           onChange={(event) => update('title', event.target.value)}
         />
-        {errors.title ? <span className="field__error">{errors.title}</span> : null}
+        {errors.title ? <span id="report-title-error" className="field__error">{errors.title}</span> : null}
       </div>
 
       {/* 3. Description */}
@@ -147,6 +152,8 @@ export default function ReportForm({
         <label htmlFor="report-description">Description</label>
         <textarea
           id="report-description"
+          aria-invalid={Boolean(errors.description)}
+          aria-describedby={errors.description ? "report-description-error" : undefined}
           rows={5}
           maxLength={600}
           placeholder="What is happening? Add any detail that will help others understand."
@@ -154,7 +161,7 @@ export default function ReportForm({
           onChange={(event) => update('description', event.target.value)}
         />
         <div className="field__row">
-          {errors.description ? <span className="field__error">{errors.description}</span> : <span />}
+          {errors.description ? <span id="report-description-error" className="field__error">{errors.description}</span> : <span />}
           <span className="field__hint">{values.description.length}/600</span>
         </div>
       </div>
@@ -184,8 +191,8 @@ export default function ReportForm({
       </div>
 
       {/* 5. Location -- comes from the map, or from the browser's own GPS */}
-      <div className="field" ref={mapSectionRef}>
-        <label>Location</label>
+      <div className="field" ref={mapSectionRef} tabIndex={errors.location ? -1 : undefined} aria-invalid={Boolean(errors.location)} aria-describedby={errors.location ? "report-location-error" : undefined}>
+        <span className="report-location-label">Location</span>
         <div className={`location-box ${location ? 'is-set' : ''}`}>
           {location ? (
             <>
@@ -219,7 +226,7 @@ export default function ReportForm({
 
           {locationNote ? <p className="geo-note">{locationNote}</p> : null}
         </div>
-        {errors.location ? <span className="field__error">{errors.location}</span> : null}
+        {errors.location ? <span id="report-location-error" className="field__error">{errors.location}</span> : null}
       </div>
 
       {/* 6. Extra fields */}

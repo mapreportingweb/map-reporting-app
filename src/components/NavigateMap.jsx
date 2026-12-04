@@ -179,7 +179,9 @@ export default function NavigateMap({
         icon: pinIcon('report', glyph, `nm-pin--${slugify(report.type)}`),
         riseOnHover: true,
       })
-      marker.bindTooltip(report.title, { direction: 'top', className: 'mrp-tooltip' })
+      const label = document.createElement('span')
+      label.textContent = String(report.title || 'Report')
+      marker.bindTooltip(label, { direction: 'top', className: 'mrp-tooltip' })
       marker.on('click', (event) => {
         L.DomEvent.stopPropagation(event)
         const handler = handlersRef.current.onReportClick
@@ -200,7 +202,9 @@ export default function NavigateMap({
     events.forEach((event) => {
       if (!hasPosition(event)) return
       const marker = L.marker([event.lat, event.lng], { icon: pinIcon('event', '🎉') })
-      marker.bindTooltip(event.name || 'Event', { direction: 'top', className: 'mrp-tooltip' })
+      const label = document.createElement('span')
+      label.textContent = String(event.name || 'Event')
+      marker.bindTooltip(label, { direction: 'top', className: 'mrp-tooltip' })
       marker.on('click', (clickEvent) => {
         L.DomEvent.stopPropagation(clickEvent)
         const handler = handlersRef.current.onEventClick

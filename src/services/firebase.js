@@ -56,5 +56,7 @@ if (isFirebaseConfigured) {
   console.info('🔥 No Firebase settings found (.env missing). Using demo data — this is fine.')
 }
 
+export const isDemoMode = !isFirebaseConfigured || !db
+
 // `app` is shared with services/auth.js so both use the same Firebase app.
 export { db, app }
