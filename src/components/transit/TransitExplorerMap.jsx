@@ -11,6 +11,7 @@ export default function ApproximateMap({legs,stops}){
  useEffect(()=>{
   let map, vector, timer
   try {
+   if(!document.createElement('canvas').getContext('webgl2')) {setError(true);return}
    map=L.map(element.current,{scrollWheelZoom:false,zoomControl:true,zoomAnimation:false}).setView([17.420,78.450],11)
    const gl=maplibreGL({style:'https://tiles.openfreemap.org/styles/liberty',attribution:CREDIT,interactive:false}).addTo(map)
    vector=gl.getMaplibreMap()
@@ -18,7 +19,7 @@ export default function ApproximateMap({legs,stops}){
    vector.once('load',()=>{clearTimeout(timer);setError(false)})
    mapRef.current=map
   } catch(e) {setError(true)}
-  return()=>{clearTimeout(timer);if(map)map.remove();mapRef.current=null;layerRef.current=null}
+  return()=>{clearTimeout(timer);if(map){try{map.remove()}catch{/* A partially initialized vector layer may not be removable. */}}mapRef.current=null;layerRef.current=null}
  },[])
  useEffect(()=>{
   const map=mapRef.current;if(!map)return
