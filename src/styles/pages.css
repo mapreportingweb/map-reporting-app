@@ -272,16 +272,17 @@
   background: var(--cream-soft);
   border: 1px solid var(--line-soft);
   border-radius: 14px;
-  padding: 12px 13px;
+  padding: 14px 15px 12px;
 }
 
 .stat-tile strong {
   display: block;
   font-family: var(--font-display);
-  font-size: 1.5rem;
+  font-size: 1.6rem;
   font-weight: 500;
   line-height: 1.1;
   letter-spacing: -0.02em;
+  margin-bottom: 4px;
 }
 
 .stat-tile span {
@@ -379,10 +380,16 @@
   flex-shrink: 0;
   border-radius: 14px;
   overflow: hidden;
-  background: rgba(75, 76, 60, 0.14);
+  background: rgba(75, 76, 60, 0.18);
   display: grid;
   place-items: center;
   font-size: 24px;
+  border: 1.5px solid rgba(75, 76, 60, 0.12);
+}
+
+.hero-latest__thumb svg {
+  opacity: 0.45;
+  color: var(--lime-ink);
 }
 
 .hero-latest__thumb img {
@@ -424,8 +431,21 @@
   font-weight: 600;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--muted);
+  color: var(--olive);
   margin: 0 0 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.home-section__eyebrow::before {
+  content: '';
+  display: inline-block;
+  width: 18px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--olive);
+  opacity: 0.6;
 }
 
 .home-section__title {
@@ -540,11 +560,33 @@
   justify-content: space-between;
   gap: 28px;
   flex-wrap: wrap;
-  padding: 30px 34px;
+  padding: 34px 40px;
   border-radius: var(--radius-xl);
-  background: var(--card);
-  border: 1px solid var(--line-soft);
-  box-shadow: var(--shadow-sm);
+  background: linear-gradient(120deg, #2a3f36 0%, #3a5a4c 100%);
+  border: 1px solid #1e3028;
+  box-shadow: 0 8px 32px -12px rgba(30, 48, 40, 0.45);
+  position: relative;
+  overflow: hidden;
+}
+
+.home-route::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at 80% 50%, rgba(227, 234, 141, 0.12) 0%, transparent 65%);
+  pointer-events: none;
+}
+
+.home-route__eyebrow {
+  color: rgba(227, 234, 141, 0.7);
+}
+
+.home-route h2 {
+  color: #f1eee7;
+}
+
+.home-route p {
+  color: rgba(241, 238, 231, 0.65);
 }
 
 .home-route__eyebrow {
@@ -552,7 +594,6 @@
   font-weight: 600;
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: var(--muted);
   margin: 0 0 10px;
 }
 
@@ -564,14 +605,14 @@
 
 .home-route p {
   margin: 0;
-  color: var(--muted);
   font-size: 0.9rem;
   max-width: 52ch;
 }
 
 .home-route .btn {
-  background: var(--ink);
-  color: var(--cream-soft);
+  background: var(--lime);
+  color: var(--lime-ink);
+  border-color: var(--lime);
   flex-shrink: 0;
 }
 
@@ -1555,6 +1596,9 @@
 
 .owner-bar__label,
 .moderator-bar__label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   font-size: 10px;
   font-weight: 600;
   letter-spacing: 0.1em;
@@ -1839,12 +1883,25 @@
 .tips-card__list,
 .success-card__list {
   margin: 0;
-  padding-left: 18px;
+  padding: 0;
+  list-style: none;
   display: flex;
   flex-direction: column;
-  gap: 7px;
+  gap: 10px;
   font-size: 0.84rem;
   color: var(--ink-soft);
+}
+
+.tips-card__list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+}
+
+.tips-card__icon {
+  flex-shrink: 0;
+  margin-top: 2px;
+  color: var(--olive);
 }
 
 .success-card__list {
@@ -1877,7 +1934,7 @@
   padding: 22px;
   box-shadow: var(--shadow-sm);
   transition: transform 0.2s ease, box-shadow 0.2s ease;
-  border-left: 3px solid var(--sage);
+  border-left: 4px solid var(--sage);
 }
 
 .news-card:hover {
@@ -2011,8 +2068,35 @@
 }
 
 
-/* ===========================================================================
-   8. RESPONSIVE PAGE RULES
+/* Transport mode cards — add cursor hint that they open the map */
+.transport-mode {
+  cursor: pointer;
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+  position: relative;
+}
+
+.transport-mode::after {
+  content: 'Open map';
+  position: absolute;
+  bottom: 10px;
+  right: 14px;
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: rgba(39, 63, 55, 0.5);
+  opacity: 0;
+  transition: opacity 0.18s ease;
+}
+
+.transport-mode:hover::after {
+  opacity: 1;
+}
+
+.transport-mode:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px -8px rgba(30, 48, 40, 0.22);
+}
    =========================================================================== */
 @media (max-width: 1100px) {
   .home__map-layout,

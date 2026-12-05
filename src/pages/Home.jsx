@@ -157,7 +157,8 @@ export default function Home() {
               <h2 className="home-section__title">Everything pinned, in one place.</h2>
             </div>
             <Link to="/map" className="link-arrow">
-              Open the full map →
+              Open the full map
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" width="12" height="12" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
             </Link>
           </div>
 
@@ -215,7 +216,8 @@ export default function Home() {
               </p>
             </div>
             <Link to="/navigate" className="btn btn--large">
-              Plan a route →
+              Plan a route
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" width="15" height="15" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
             </Link>
           </div>
         </section>
@@ -228,7 +230,8 @@ export default function Home() {
               <h2 className="home-section__title">Latest reports</h2>
             </div>
             <Link to="/reports" className="link-arrow">
-              All reports →
+              All reports
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" width="12" height="12" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
             </Link>
           </div>
 
@@ -259,7 +262,8 @@ export default function Home() {
                   <h2 className="home-section__title">News</h2>
                 </div>
                 <Link to="/news" className="link-arrow">
-                  All news →
+                  All news
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" width="12" height="12" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
                 </Link>
               </div>
               <div className="stack">
@@ -279,7 +283,8 @@ export default function Home() {
                   <h2 className="home-section__title">Events</h2>
                 </div>
                 <Link to="/events" className="link-arrow">
-                  All events →
+                  All events
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" width="12" height="12" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
                 </Link>
               </div>
               <div className="stack">
@@ -303,6 +308,7 @@ export default function Home() {
             </div>
             <Link to="/report" className="btn btn--large">
               Report it
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" width="15" height="15" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
             </Link>
           </div>
         </section>

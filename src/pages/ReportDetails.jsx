@@ -370,7 +370,10 @@ export default function ReportDetails() {
           {/* ---------- You are the moderator: change the status ---------- */}
           {iAmModerator ? (
             <div className="moderator-bar">
-              <span className="moderator-bar__label">🛡️ Moderator</span>
+              <span className="moderator-bar__label">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" width="13" height="13" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                Moderator
+              </span>
               <label htmlFor="moderate-status" className="sr-only">
                 Change status
               </label>
@@ -395,7 +398,10 @@ export default function ReportDetails() {
           {/* ---------- You posted this report: edit it ---------- */}
           {!iAmModerator && iAmOwner ? (
             <div className="owner-bar">
-              <span className="owner-bar__label">✍️ You posted this report</span>
+              <span className="owner-bar__label">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" width="13" height="13" aria-hidden="true"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                You posted this report
+              </span>
               <button type="button" className="btn btn--outline btn--small" onClick={startEditing} disabled={editing}>
                 Edit report
               </button>
@@ -456,19 +462,21 @@ export default function ReportDetails() {
               <div className="confirm-box__actions">
                 <button
                   type="button"
-                  className="btn btn--outline btn--small"
+                  className={`btn btn--small ${confirmedByMe ? 'btn--confirmed' : 'btn--outline'}`}
                   onClick={handleConfirm}
                   disabled={confirmBusy}
                 >
-                  {confirmedByMe ? '✓ You confirmed this' : '✓ I saw this too'}
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" width="13" height="13" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+                  {confirmedByMe ? 'You confirmed this' : 'I saw this too'}
                 </button>
                 <button
                   type="button"
-                  className="btn btn--ghost btn--small"
+                  className={`btn btn--small ${following ? 'btn--following' : 'btn--ghost'}`}
                   onClick={handleFollow}
                   disabled={followBusy}
                 >
-                  {following ? '🔔 Following' : '🔔 Follow this report'}
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" width="13" height="13" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+                  {following ? 'Following' : 'Follow this report'}
                 </button>
               </div>
             </div>
