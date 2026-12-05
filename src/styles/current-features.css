@@ -352,3 +352,21 @@
 /* Give the Metro network visual priority over streets and other map detail. */
 .metro-fullscreen .metro-basemap::after { background:rgba(245,243,231,.79); }
 @media(max-width:700px) { .metro-fullscreen .metro-osm-credit { z-index:5; right:5px; bottom:1px; font-size:9px; }.metro-fullscreen .metro-info { bottom:24px; } }
+/* Train network uses the same full-screen map language as Metro. Route colours
+   are application visual aids, not official railway line colours. */
+.metro-fullscreen .train-route-panel { top:19%; width:238px; max-height:54dvh; padding:12px; overflow:auto; }
+.train-route-desktop>strong { font-size:10px; letter-spacing:.1em; color:#566251; }
+.train-route-desktop>p { margin:5px 0; font-size:10px; color:#596757; }
+.metro-fullscreen .train-route-panel .metro-line-filters { gap:1px; }
+.metro-fullscreen .train-route-panel .metro-line-filters button { font-size:11px; line-height:1.3; padding:7px; text-align:left; }
+.metro-fullscreen .train-route-panel .metro-line-filters i { width:12px; height:12px; }
+.train-route-mobile { display:none; }
+.train-fullscreen .metro-station-card h2 { margin:10px 0 3px; color:#242820; font-size:21px; letter-spacing:-.04em; }
+.train-station-route-list { display:grid; gap:3px; padding:12px 0; border-bottom:1px solid #e8eadf; }
+.train-station-route-list strong { margin-bottom:4px; color:#343c32; font-size:12px; }
+.train-station-route-list button { display:flex; align-items:center; gap:7px; padding:4px 0; border:0; color:#394638; background:transparent; text-align:left; font:inherit; font-size:11px; cursor:pointer; }
+.train-station-route-list i { width:8px; height:8px; flex:none; border-radius:50%; }
+.train-fullscreen .metro-line-stops details { margin:8px 0; }
+.train-fullscreen .metro-line-stops details summary { font-size:11px; }
+@media(max-width:700px) { .metro-fullscreen .train-route-panel { top:112px; left:10px; width:calc(100% - 20px); padding:7px 10px; max-height:none; overflow:visible; }.train-route-desktop { display:none; }.train-route-mobile { display:flex; align-items:center; gap:7px; color:#4a5847; font-size:10px; font-weight:700; }.train-route-mobile select { min-width:0; flex:1; border:0; background:#fffefa; color:#202820; padding:6px; font:inherit; font-size:11px; }.train-fullscreen .metro-zoom { top:171px; } }
+.train-fullscreen .metro-station-photo figcaption a { text-decoration:underline; text-underline-offset:2px; }

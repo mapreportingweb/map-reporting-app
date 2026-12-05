@@ -3,6 +3,7 @@ import Loader from '../components/Loader.jsx'
 
 const TransitMap = lazy(() => import('../components/TransitMap.jsx'))
 const MetroNetwork = lazy(() => import('../components/MetroNetwork.jsx'))
+const TrainNetwork = lazy(() => import('../components/TrainNetwork.jsx'))
 const TransitExplorer = lazy(() => import('../components/transit/TransitExplorer.jsx'))
 
 const MODES = {
@@ -42,11 +43,13 @@ export default function PublicTransport() {
   const [active, setActive] = useState('bus')
   const [mapMode, setMapMode] = useState(null)
   const [metroInitialStop, setMetroInitialStop] = useState(null)
+  const [trainInitialStop, setTrainInitialStop] = useState(null)
   const [tripOrigin, setTripOrigin] = useState('')
   const [tripDestination, setTripDestination] = useState('')
   const selected = MODES[active]
+  if (mapMode === 'train') return <Suspense fallback={<Loader text="Loading train network…" />}><TrainNetwork initialStation={trainInitialStop} onBack={()=>{setTrainInitialStop(null);setMapMode(null)}} onDirections={station=>{setTrainInitialStop(station);setMapMode('train-directions')}} /></Suspense>
   if (mapMode === 'metro') return <Suspense fallback={<Loader text="Loading Metro network…" />}><MetroNetwork initialStation={metroInitialStop} onBack={()=>{setMetroInitialStop(null);setMapMode(null)}} onDirections={station=>{setMetroInitialStop(station);setMapMode('metro-directions')}} /></Suspense>
-  if (mapMode) return <Suspense fallback={<Loader text="Loading transport map…" />}><TransitMap mode={mapMode==='metro-directions'?'metro':mapMode} initialStation={mapMode==='metro-directions'?metroInitialStop:null} onBack={() => setMapMode(mapMode==='metro-directions'?'metro':null)} /></Suspense>
+  if (mapMode) return <Suspense fallback={<Loader text="Loading transport map…" />}><TransitMap mode={mapMode==='metro-directions'?'metro':mapMode==='train-directions'?'train':mapMode} initialStation={mapMode==='metro-directions'?metroInitialStop:mapMode==='train-directions'?trainInitialStop:null} onBack={() => setMapMode(mapMode==='metro-directions'?'metro':mapMode==='train-directions'?'train':null)} /></Suspense>
   return <section className="transport-page container" aria-labelledby="transport-title">
     <header className="transport-hero transport-hero--editorial"><div><p className="transport-eyebrow">HYDERABAD · PUBLIC TRANSPORT</p><h1 id="transport-title">The city is yours<br/><em>to explore.</em></h1><p>All your ways to get around, in one place. Choose a mode to find the right information for your journey.</p></div></header>
     <div id="on-site-transit"><Suspense fallback={<div className="transport-explorer-skeleton" role="status">Loading transit planner…</div>}><TransitExplorer /></Suspense></div>
