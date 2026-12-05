@@ -1,5 +1,7 @@
-import { useState } from 'react'
-import TransitMap from '../components/TransitMap.jsx'
+import { lazy, Suspense, useState } from 'react'
+import Loader from '../components/Loader.jsx'
+
+const TransitMap = lazy(() => import('../components/TransitMap.jsx'))
 
 const MODES = {
   bus: {
@@ -48,7 +50,7 @@ export default function PublicTransport() {
   const [active, setActive] = useState('bus')
   const [mapMode, setMapMode] = useState(null)
   const selected = MODES[active]
-  if (mapMode) return <TransitMap mode={mapMode} onBack={() => setMapMode(null)} />
+  if (mapMode) return <Suspense fallback={<Loader text="Loading transport map…" />}><TransitMap mode={mapMode} onBack={() => setMapMode(null)} /></Suspense>
   return <section className="transport-page container" aria-labelledby="transport-title">
     <header className="transport-hero"><div><p className="transport-eyebrow">HYDERABAD · PUBLIC TRANSPORT</p><h1 id="transport-title">The city is yours<br/><em>to explore.</em></h1><p>All your ways to get around, in one place. Choose a mode to find the right information for your journey.</p></div><div className="transport-hero__art"><span className="transport-orbit transport-orbit--one"/><span className="transport-orbit transport-orbit--two"/><Vehicle mode={active}/><span className="transport-hero__tag">A little easier to get there ↗</span></div></header>
     <div className="transport-title"><div><p className="transport-eyebrow">CHOOSE YOUR RIDE</p><h2>How are you travelling?</h2></div><span>Explore by type</span></div>

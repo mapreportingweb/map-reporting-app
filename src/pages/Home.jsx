@@ -12,6 +12,7 @@ import useAsyncData from '../hooks/useAsyncData.js'
 import { getEvents, getNews } from '../services/api.js'
 import { REPORT_TYPES } from '../utils/constants.js'
 import { formatDateTime, slugify } from '../utils/mapMath.js'
+import { getUpcomingEvents } from '../utils/calendar.js'
 
 // ---------------------------------------------------------------------------
 // HOME PAGE
@@ -26,12 +27,15 @@ export default function Home() {
   const { data: events, loading: eventsLoading, error: eventsError } = useAsyncData(getEvents)
   const [query, setQuery] = useState('')
 
+  // Keep the home summary and preview consistent with the Events page.
+  const upcomingEvents = useMemo(() => getUpcomingEvents(events), [events])
+
   const stats = useMemo(() => {
     const open = reports.filter((report) => report.status !== 'Resolved').length
     const resolved = reports.filter((report) => report.status === 'Resolved').length
-    const upcoming = events.filter((event) => String(event.status).toLowerCase() !== 'past').length
+    const upcoming = upcomingEvents.length
     return { total: reports.length, open, resolved, upcoming }
-  }, [reports, events])
+  }, [reports, upcomingEvents])
 
   const newest = reports[0] || null
 
@@ -290,8 +294,8 @@ export default function Home() {
               <div className="stack">
                 {eventsLoading ? <Loader text="Loading events…" /> : null}
                 {eventsError ? <EmptyState icon="⚠️" title="Could not load events" message={eventsError} /> : null}
-                {!eventsLoading && !eventsError && events.length === 0 ? <p className="muted">No events yet.</p> : null}
-                {events.slice(0, 2).map((event) => (
+                {!eventsLoading && !eventsError && upcomingEvents.length === 0 ? <p className="muted">No upcoming events.</p> : null}
+                {upcomingEvents.slice(0, 2).map((event) => (
                   <EventCard key={event.id} event={event} />
                 ))}
               </div>
@@ -321,11 +325,12 @@ export default function Home() {
 function StatValue({ value, loading, error }) {
   if (loading) {
     return (
-      <strong aria-label="Loading count">
+      <strong>
+        <span className="sr-only">Loading count</span>
         <span className="stat-strip__skeleton" aria-hidden="true" />
       </strong>
     )
   }
-  if (error) return <strong aria-label="Count unavailable">—</strong>
+  if (error) return <strong><span className="sr-only">Count unavailable</span><span aria-hidden="true">—</span></strong>
   return <strong>{value}</strong>
 }

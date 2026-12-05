@@ -144,3 +144,12 @@
 .event-card__calendar-note { color:#56653d!important; }
 .transport-detail__main>p,.transport-notice>div>p,.transport-status,.transport-status-row,.transport-status-row strong { color:#536258!important; }
 .hero-latest__label,.hero-latest__meta,.home-cta>div>p { opacity:1; }
+
+/* Live review: keep past events legible and wrap actions on narrow phones. */
+.home-section__eyebrow { color:#56653d; }
+.event-card--past { opacity:1; background:#f7f6f0; }
+.confirm-box__actions { grid-template-columns:repeat(2,minmax(0,1fr)); }
+.confirm-box__actions .btn { min-width:0; white-space:normal; overflow-wrap:anywhere; }
+@media(max-width:400px){ .confirm-box__actions { grid-template-columns:minmax(0,1fr); } }
+.transit-bus-status { margin:4px 0; padding:8px 12px; border-radius:9px; background:#fff; color:#263c31; font-size:12px; }
+.transit-bus-status button { border:0; background:none; color:#1e6040; font:inherit; text-decoration:underline; cursor:pointer; }
