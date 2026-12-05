@@ -170,22 +170,32 @@ export default function ReportForm({
       <div className="field">
         <label htmlFor="report-photo">Photo (optional)</label>
         <div className="photo-input">
-          <input
-            id="report-photo"
-            ref={photoInputRef}
-            type="file"
-            accept="image/*"
-            onChange={handlePhotoChange}
-          />
           {photoPreview ? (
-            <div className="photo-preview">
-              <img src={photoPreview} alt="Preview of the photo you chose" />
-              <button type="button" className="btn btn--ghost btn--small" onClick={removePhoto}>
+            <div className="photo-preview-wrap">
+              <img src={photoPreview} alt="Preview of the photo you chose" className="photo-preview" />
+              <button type="button" className="btn btn--ghost btn--small photo-remove-btn" onClick={removePhoto}>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" width="13" height="13" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
                 Remove photo
               </button>
             </div>
           ) : (
-            <span className="field__hint">Choose an image up to {MAX_PHOTO_MB} MB.</span>
+            <label className="photo-upload-area" htmlFor="report-photo">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" width="28" height="28" aria-hidden="true">
+                <polyline points="16 16 12 12 8 16" />
+                <line x1="12" y1="12" x2="12" y2="21" />
+                <path d="M20.39 18.39A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.3" />
+              </svg>
+              <span>Click to choose a photo</span>
+              <small>Up to {MAX_PHOTO_MB} MB · jpg or png</small>
+              <input
+                id="report-photo"
+                ref={photoInputRef}
+                type="file"
+                accept="image/*"
+                className="sr-only"
+                onChange={handlePhotoChange}
+              />
+            </label>
           )}
         </div>
       </div>
@@ -206,7 +216,8 @@ export default function ReportForm({
             </>
           ) : (
             <p className="location-box__empty">
-              👈 Click a point on the map to set the exact location
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" width="15" height="15" aria-hidden="true" style={{flexShrink:0,marginTop:'2px'}}><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+              Click a point on the map to set the exact location
               {onUseMyLocation ? ' — or use your current position:' : '.'}
             </p>
           )}

@@ -409,7 +409,8 @@
   box-shadow: 0 6px 14px rgba(15, 23, 42, 0.35);
 }
 
-.nm-pin__glyph { transform: rotate(45deg); font-size: 14px; line-height: 1; color: #fff; font-weight: 800; }
+.nm-pin__glyph { transform: rotate(45deg); font-size: 14px; line-height: 1; color: #fff; font-weight: 800; display:flex; align-items:center; justify-content:center; }
+.nm-pin__glyph svg { stroke: #fff; }
 
 .nm-pin__tail { display: none; }
 

@@ -34,7 +34,7 @@ export default function Events() {
       />
 
       <div className="design-section-title"><h2>Browse events</h2></div>
-      <div className="tabs design-event-tabs" aria-label="Event period">
+      <div className="tabs" aria-label="Event period">
         <button
           type="button"
           aria-pressed={tab === 'Upcoming'}

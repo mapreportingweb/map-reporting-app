@@ -31,13 +31,32 @@ import {
 import { getBrowserLocation } from '../utils/geo.js'
 import { projectOnRoute } from '../utils/routeProgress.js'
 
+// SVG icons for each travel mode — consistent stroke style, no emoji variance.
+const MODE_SVGS = {
+  driving: (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" width="18" height="18" aria-hidden="true">
+      <rect x="1" y="3" width="15" height="13" rx="2"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/>
+    </svg>
+  ),
+  walking: (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" width="18" height="18" aria-hidden="true">
+      <circle cx="12" cy="4" r="1.5"/><path d="M9 12l3-8 3 4-3 1 2 7M7 20l2-4M17 20l-2-7"/>
+    </svg>
+  ),
+  cycling: (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" width="18" height="18" aria-hidden="true">
+      <circle cx="5.5" cy="17.5" r="3.5"/><circle cx="18.5" cy="17.5" r="3.5"/><path d="M15 6a1 1 0 1 0 2 0 1 1 0 0 0-2 0"/><path d="M12 17.5V14l-3-3 4-3 2 3h2"/>
+    </svg>
+  ),
+}
+
 // The travel modes. The free routing engine can do these three.
 // Public transport is NOT available without a paid Google Maps key, so it is
 // shown as disabled with an explanation instead of pretending to work.
 const TRAVEL_MODES = [
-  { id: 'driving', label: 'Driving', icon: '🚗' },
-  { id: 'walking', label: 'Walking', icon: '🚶' },
-  { id: 'cycling', label: 'Cycling', icon: '🚲' },
+  { id: 'driving', label: 'Driving' },
+  { id: 'walking', label: 'Walking' },
+  { id: 'cycling', label: 'Cycling' },
 ]
 
 export default function NavigatePage() {
@@ -820,7 +839,9 @@ export default function NavigatePage() {
             </div>
 
             <button type="button" className="nav-endpoints__swap" onClick={swapEnds} aria-label="Swap start and destination">
-              ⇅
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" width="13" height="13" aria-hidden="true">
+                <path d="M7 16V4m0 0L3 8m4-4 4 4"/><path d="M17 8v12m0 0 4-4m-4 4-4-4"/>
+              </svg>
             </button>
 
             <div
@@ -867,7 +888,7 @@ export default function NavigatePage() {
                 onClick={() => setMode(item.id)}
                 aria-pressed={mode === item.id}
               >
-                <span aria-hidden="true">{item.icon}</span> {item.label}
+                {MODE_SVGS[item.id]} {item.label}
               </button>
             ))}
           </div>

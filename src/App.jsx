@@ -5,16 +5,19 @@ import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import Navbar from './components/Navbar.jsx'
 import Footer from './components/Footer.jsx'
 import ErrorBoundary from './components/ErrorBoundary.jsx'
-import Home from './pages/Home.jsx'
-import MapPage from './pages/MapPage.jsx'
-const NavigatePage = lazy(() => import('./pages/Navigate.jsx'))
+
+// Every page is lazy-loaded so the browser only downloads the code for the
+// page the user actually visits, keeping the initial bundle small.
+const Home          = lazy(() => import('./pages/Home.jsx'))
+const MapPage       = lazy(() => import('./pages/MapPage.jsx'))
+const NavigatePage  = lazy(() => import('./pages/Navigate.jsx'))
 const PublicTransport = lazy(() => import('./pages/PublicTransport.jsx'))
-import Reports from './pages/Reports.jsx'
-import ReportDetails from './pages/ReportDetails.jsx'
-import ReportPage from './pages/ReportPage.jsx'
-import News from './pages/News.jsx'
-import Events from './pages/Events.jsx'
-import NotFound from './pages/NotFound.jsx'
+const Reports       = lazy(() => import('./pages/Reports.jsx'))
+const ReportDetails = lazy(() => import('./pages/ReportDetails.jsx'))
+const ReportPage    = lazy(() => import('./pages/ReportPage.jsx'))
+const News          = lazy(() => import('./pages/News.jsx'))
+const Events        = lazy(() => import('./pages/Events.jsx'))
+const NotFound      = lazy(() => import('./pages/NotFound.jsx'))
 
 // App.jsx is the SHELL of the website: the parts that are always visible
 // (Navbar + Footer) plus the list of pages (called "routes").
