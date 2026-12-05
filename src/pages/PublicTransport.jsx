@@ -2,6 +2,7 @@ import { lazy, Suspense, useState } from 'react'
 import Loader from '../components/Loader.jsx'
 
 const TransitMap = lazy(() => import('../components/TransitMap.jsx'))
+const TransitExplorer = lazy(() => import('../components/transit/TransitExplorer.jsx'))
 
 const MODES = {
   bus: {
@@ -49,12 +50,15 @@ function Vehicle({ mode }) {
 export default function PublicTransport() {
   const [active, setActive] = useState('bus')
   const [mapMode, setMapMode] = useState(null)
+  const [showExplorer, setShowExplorer] = useState(false)
   const [tripOrigin, setTripOrigin] = useState('')
   const [tripDestination, setTripDestination] = useState('')
   const selected = MODES[active]
   if (mapMode) return <Suspense fallback={<Loader text="Loading transport map…" />}><TransitMap mode={mapMode} onBack={() => setMapMode(null)} /></Suspense>
   return <section className="transport-page container" aria-labelledby="transport-title">
     <header className="transport-hero"><div><p className="transport-eyebrow">HYDERABAD · PUBLIC TRANSPORT</p><h1 id="transport-title">The city is yours<br/><em>to explore.</em></h1><p>All your ways to get around, in one place. Choose a mode to find the right information for your journey.</p></div><div className="transport-hero__art"><span className="transport-orbit transport-orbit--one"/><span className="transport-orbit transport-orbit--two"/><Vehicle mode={active}/><span className="transport-hero__tag">A little easier to get there ↗</span></div></header>
+    <section className="transport-explorer-entry" aria-label="On-site bus and Metro planner"><div><p className="transport-eyebrow">PLAN WITHOUT LEAVING</p><h2>Explore bus & Metro connections</h2><p>Search stop sequences and possible transfers using static data.</p></div><button type="button" onClick={()=>setShowExplorer(!showExplorer)} aria-expanded={showExplorer} aria-controls="on-site-transit">{showExplorer?'Close planner':'Open on-site planner'}</button></section>
+    <div id="on-site-transit">{showExplorer && <Suspense fallback={<Loader text="Loading transit explorer…" />}><TransitExplorer /></Suspense>}</div>
     <section className="transport-planner" aria-labelledby="transport-planner-title">
       <div><p className="transport-eyebrow">PLAN YOUR JOURNEY</p><h2 id="transport-planner-title">Go by public transport</h2><p>Open transit directions in Google Maps. Bus, Metro and train options and arrival information depend on Google’s coverage.</p></div>
       <form onSubmit={event => { if (!tripDestination.trim()) { event.preventDefault(); event.currentTarget.elements.destination.focus() } }} action="https://www.google.com/maps/dir/" method="get" target="_blank" rel="noopener noreferrer">
