@@ -49,10 +49,22 @@ function Vehicle({ mode }) {
 export default function PublicTransport() {
   const [active, setActive] = useState('bus')
   const [mapMode, setMapMode] = useState(null)
+  const [tripOrigin, setTripOrigin] = useState('')
+  const [tripDestination, setTripDestination] = useState('')
   const selected = MODES[active]
   if (mapMode) return <Suspense fallback={<Loader text="Loading transport map…" />}><TransitMap mode={mapMode} onBack={() => setMapMode(null)} /></Suspense>
   return <section className="transport-page container" aria-labelledby="transport-title">
     <header className="transport-hero"><div><p className="transport-eyebrow">HYDERABAD · PUBLIC TRANSPORT</p><h1 id="transport-title">The city is yours<br/><em>to explore.</em></h1><p>All your ways to get around, in one place. Choose a mode to find the right information for your journey.</p></div><div className="transport-hero__art"><span className="transport-orbit transport-orbit--one"/><span className="transport-orbit transport-orbit--two"/><Vehicle mode={active}/><span className="transport-hero__tag">A little easier to get there ↗</span></div></header>
+    <section className="transport-planner" aria-labelledby="transport-planner-title">
+      <div><p className="transport-eyebrow">PLAN YOUR JOURNEY</p><h2 id="transport-planner-title">Go by public transport</h2><p>Open transit directions in Google Maps. Bus, Metro and train options and arrival information depend on Google’s coverage.</p></div>
+      <form onSubmit={event => { if (!tripDestination.trim()) { event.preventDefault(); event.currentTarget.elements.destination.focus() } }} action="https://www.google.com/maps/dir/" method="get" target="_blank" rel="noopener noreferrer">
+        <input type="hidden" name="api" value="1"/><input type="hidden" name="travelmode" value="transit"/>
+        <label>Starting point <span>(optional)</span><input name={tripOrigin.trim()?'origin':undefined} value={tripOrigin} onChange={e=>setTripOrigin(e.target.value)} placeholder="e.g. Secunderabad" maxLength={200}/></label>
+        <label>Destination<input name="destination" value={tripDestination} onChange={e=>setTripDestination(e.target.value)} placeholder="e.g. HITEC City" maxLength={200} required/></label>
+        <button type="submit">Plan in Google Maps ↗</button>
+      </form>
+      <p className="transport-planner__note">Opens Google Maps in a new tab and sends the places entered to Google. If you leave the starting point blank, Google may use your location or ask you for one. Arrival details may be scheduled or live; verify with the operator.</p>
+    </section>
     <div className="transport-title"><div><p className="transport-eyebrow">CHOOSE YOUR RIDE</p><h2>How are you travelling?</h2></div><span>Explore by type</span></div>
     <div className="transport-modes" aria-label="Choose a transport type">
       {Object.entries(MODES).map(([key,item]) => <button type="button" key={key} aria-pressed={active===key} onClick={()=>{setActive(key); setMapMode(key)}} className={`transport-mode ${active===key ? 'is-selected' : ''}`} style={{'--transport-tint':item.tint}}><span className="transport-mode__visual"><Vehicle mode={key}/></span><span className="transport-mode__copy"><strong>{item.short}</strong><small>{item.caption}</small></span><span className="transport-mode__arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" width="16" height="16"><path d="M7 17 17 7M7 7h10v10"/></svg></span></button>)}
