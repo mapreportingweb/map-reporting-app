@@ -3,9 +3,7 @@ import { createPortal } from 'react-dom'
 import maplibregl from 'maplibre-gl'
 import 'maplibre-gl/dist/maplibre-gl.css'
 import metroLines from '../data/transit/metro-lines.json'
-import moosapetPhoto from '../assets/transit/moosapet.jpg'
-import hitecPhoto from '../assets/transit/hitec.jpg'
-import paradePhoto from '../assets/transit/parade.jpg'
+import StationPhoto from './StationPhoto.jsx'
 import trainNetwork from '../data/transit/train-network.json'
 import busStopsUrl from '../data/transit/bus-stops.json?url'
 import busPatternsUrl from '../data/transit/bus-patterns.json?url'
@@ -13,7 +11,6 @@ import { filterBusStops } from '../utils/transitData.js'
 import { buildMetroNetwork, nearbyStations, busRouteGroups } from '../utils/metroNetwork.js'
 import { googleMapsTransitUrl } from '../utils/googleMapsTransit.js'
 
-const stationPhotos={Moosapet:{src:moosapetPhoto,author:'Batthini Vinay Kumar Goud',url:'https://commons.wikimedia.org/wiki/File:Moosapaet_Metro.jpg'},'HITEC City':{src:hitecPhoto,author:'Rajanarmadesn',url:'https://commons.wikimedia.org/wiki/File:Hiteccitymetro.jpg'},'Parade Grounds':{src:paradePhoto,author:'Rajanarmadesn',url:'https://commons.wikimedia.org/wiki/File:Parade_ground_metro.png'}}
 const COLORS={Red:'#b72e30',Blue:'#176497',Green:'#237348'}
 const network=buildMetroNetwork(metroLines)
 // Lines connect mapped station locations directly. Their exact track shapes are not known.
@@ -118,7 +115,7 @@ export default function MetroNetwork({onBack,onDirections,initialStation=null}){
    {query.trim()&&<div className="metro-search-results"><div className="metro-list-head"><strong>Stations</strong><span>{filtered.length} shown</span></div><div className="metro-station-list" aria-label="Metro stations">{filtered.length?filtered.map(s=><button type="button" key={s.id} onClick={()=>select(s)} className={selected?.id===s.id?'is-selected':''} aria-pressed={selected?.id===s.id}><span className="metro-list-marker">{s.lines.map(l=><i key={l} style={{background:COLORS[l]}}/>)}</span><span><strong>{s.name}</strong><small>{lineText(s)}</small></span><b aria-hidden="true">↗</b></button>):<p>No stations match this search.</p>}</div></div>}
   </div>
   <aside className="metro-line-panel" aria-label="Metro line selector"><strong>LINES</strong><div className="metro-line-filters" aria-label="Highlight a line">{['All','Red','Blue','Green'].map(x=><button key={x} type="button" onClick={()=>setLine(x)} aria-pressed={line===x} style={{'--line-color':COLORS[x]||'#58624f'}}>{x!=='All'&&<i style={{background:COLORS[x]}}/>}{x==='All'?'All lines':`${x} line`}</button>)}</div><p>Select a line to highlight it</p></aside>
-  {selected&& <section className="metro-station-card" ref={details} aria-labelledby="selected-station"><div className="metro-station-overline"><span>STATION DETAILS</span><button type="button" onClick={()=>{setExpandedBus(null);setSelected(null)}}>Close <span aria-hidden="true">×</span></button></div><h3 id="selected-station">{selected.name}</h3>{stationPhotos[selected.name]?<figure className="metro-station-photo"><img src={stationPhotos[selected.name].src} alt={`${selected.name} Metro station`}/><figcaption>Photo: <a href={stationPhotos[selected.name].url} target="_blank" rel="noopener noreferrer">{stationPhotos[selected.name].author}</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a> · resized/cropped</figcaption></figure>:<div className="metro-photo-placeholder">Station photo not available yet</div>}<p>Metro station · static network</p><div className="metro-badges">{selected.lines.map(l=><span key={l} style={{'--line-color':COLORS[l]}}><i/>{l} line</span>)}</div>
+  {selected&& <section className="metro-station-card" ref={details} aria-labelledby="selected-station"><div className="metro-station-overline"><span>STATION DETAILS</span><button type="button" onClick={()=>{setExpandedBus(null);setSelected(null)}}>Close <span aria-hidden="true">×</span></button></div><h3 id="selected-station">{selected.name}</h3><StationPhoto key={selected.id} mode="metro" station={selected}/><p>Metro station · static network</p><div className="metro-badges">{selected.lines.map(l=><span key={l} style={{'--line-color':COLORS[l]}}><i/>{l} line</span>)}</div>
       {selected.lines.length>1&&<div className="metro-interchange"><strong>Metro interchange</strong><span>Mapped {selected.lines.join(' and ')} lines. Check station signs for the actual transfer.</span></div>}
       <details className="metro-line-stops"><summary>Stops on these lines</summary>{selected.lines.map(name=>{const l=network.lines.find(item=>item.name===name);return <div key={name}><strong style={{color:COLORS[name]}}>{name} line · {l.stations.length} stops</strong><ol>{l.stations.map(station=><li key={station.id}><button type="button" onClick={()=>select(station)} aria-current={station.id===selected.id?'location':undefined}>{station.name}</button></li>)}</ol></div>})}</details>
       <div className="metro-connection-head"><strong>Nearby bus stops</strong><small>Nearest 6 · within 500 m</small></div>
