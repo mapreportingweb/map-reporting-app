@@ -189,3 +189,73 @@
 .transit-explorer a { color:#145b3c; }.transit-explorer button:focus-visible,.transport-explorer-entry button:focus-visible,.transit-explorer input:focus-visible { outline:3px solid #007bca; outline-offset:2px; }
 @media(max-width:700px){ .transport-explorer-entry { display:block; padding:20px; }.transport-explorer-entry button { margin-top:8px; width:100%; }.transit-explorer { padding:20px; }.tx-heading { display:block; }.tx-form { grid-template-columns:minmax(0,1fr); }.tx-form .tx-primary { margin-top:0; }.tx-map { height:260px; } }
 .transit-explorer .tx-source a { text-decoration:underline; text-underline-offset:2px; }
+
+/* Transport redesign — matches MapReport's warm paper, ink, sage and lime UI. */
+.transport-page .transport-hero--editorial { min-height:0; display:block; background:transparent; border-radius:0; padding:32px 0 25px; }
+.transport-page .transport-hero--editorial h1 { color:var(--ink); font-size:clamp(2.8rem,4.3vw,4.2rem); line-height:1.02; }
+.transport-page .transport-hero--editorial h1 em { color:#607958; }
+.transport-page .transport-hero--editorial>div:first-child>p:last-child { max-width:680px; color:#55594e; font-size:15px; }
+.transport-page .transport-explorer-skeleton { min-height:300px; padding:24px; border-radius:22px; background:var(--card); color:#53584e; }
+.transport-page .transit-explorer { margin:0; padding:0; border:0; background:transparent; }
+.transport-page .tx-layout { display:grid; grid-template-columns:minmax(300px, .8fr) minmax(0,1.85fr); gap:12px; align-items:stretch; }
+.transport-page .tx-sidebar,.transport-page .tx-map-panel { min-width:0; border:1px solid #e7e1d6; background:#fdfbf7; border-radius:22px; box-shadow:0 8px 28px #4a4c3910; }
+.transport-page .tx-sidebar { padding:26px; }
+.transport-page .tx-sidebar .transport-eyebrow { font-size:10px; letter-spacing:.12em; margin-bottom:8px; }
+.transport-page .tx-sidebar h2 { margin:0 0 6px; font-size:26px; letter-spacing:-.055em; color:#23241e; }
+.transport-page .tx-sidebar .tx-intro { font-size:13px; color:#595d53; margin:0 0 18px; }
+.transport-page .tx-tabs { display:flex; flex-wrap:nowrap; gap:6px; margin:0 0 22px; padding:4px; border-radius:11px; background:#f0ede5; }
+.transport-page .tx-tabs button { min-width:0; flex:1; display:flex; align-items:center; justify-content:center; gap:7px; border-radius:8px; padding:10px 8px; font-size:12px; background:transparent; color:#51554b; white-space:normal; }
+.transport-page .tx-tabs button[aria-pressed="true"] { color:#24251e; background:#fffdf9; box-shadow:0 1px 4px #393c3018; }
+.transport-page .tx-tabs svg,.transport-page .tx-primary svg,.transport-page .tx-map-footer svg,.transport-page .tx-input-wrap svg { width:17px; height:17px; flex:none; }
+.transport-page .tx-form { display:grid; grid-template-columns:minmax(0,1fr); gap:16px; }
+.transport-page .tx-stop-input label,.transport-page .tx-route-search { display:grid; gap:7px; color:#45493f; font-size:12px; font-weight:650; }
+.transport-page .tx-input-wrap { display:flex; align-items:center; gap:8px; min-width:0; min-height:48px; padding:0 12px; border:1px solid #dedbd2; border-radius:10px; color:#4c5148; background:#fffefa; }
+.transport-page .tx-input-wrap:focus-within { border-color:#82975c; box-shadow:0 0 0 2px #dfe8ba; }
+.transport-page .tx-input-wrap input { min-width:0; width:100%; border:0; padding:12px 0; outline:0; box-shadow:none; background:transparent; font-size:14px; color:#252920; }
+.transport-page .tx-stop-input>small { font-size:11px; color:#545e4e; line-height:1.4; }
+.transport-page .tx-primary { margin:2px 0 0; display:flex; align-items:center; justify-content:center; gap:10px; min-height:47px; background:#23251f; border-radius:10px; color:#fff; }
+.transport-page .tx-primary:hover { background:#39422f; }
+.transport-page .tx-suggestions,.transport-page .tx-results { max-height:245px; gap:6px; }
+.transport-page .tx-suggestions button,.transport-page .tx-result { background:#f9f8f3; border-color:#e5e0d5; color:#292c25; }
+.transport-page .tx-result[aria-pressed="true"] { border:1px solid #a0ae68; box-shadow:inset 0 0 0 1px #a0ae68; background:#fafbf1; }
+.transport-page .tx-suggestions button:hover,.transport-page .tx-result:hover { background:#eff3df; }
+.transport-page .tx-suggestions button small,.transport-page .tx-result span { color:#555c51; }
+.transport-page .tx-results h3,.transport-page .tx-detail h3 { margin:17px 0 3px; font-size:14px; color:#34372e; letter-spacing:0; }
+.transport-page .tx-results h3 span { padding:2px 7px; border-radius:12px; background:#edf0db; font-size:11px; }
+.transport-page .tx-results p,.transport-page .tx-loading,.transport-page .tx-feedback,.transport-page .tx-error { font-size:12px; color:#515a4f; margin:8px 0; }
+.transport-page .tx-error { color:#9d392e; }.transport-page .tx-error button { border:0; background:transparent; color:#683b2f; text-decoration:underline; cursor:pointer; font:inherit; }
+.transport-page .tx-detail { margin:15px 0 0; padding:0; border:0; }
+.transport-page .tx-leg { padding:13px; margin-top:8px; background:#f7f6f0; border:1px solid #e9e6dc; border-radius:12px; }
+.transport-page .tx-leg h4 { color:#282e25; font-size:14px; margin-bottom:6px; }
+.transport-page .tx-leg p { font-size:12px; color:#555d51; margin:4px 0; overflow-wrap:anywhere; }
+.transport-page .tx-leg summary { cursor:pointer; font-size:12px; color:#364c31; font-weight:700; }
+.transport-page .tx-leg ol { font-size:12px; margin-bottom:0; }
+.transport-page .tx-sidebar-note { margin:18px 0 0; padding-top:14px; border-top:1px solid #eee9df; font-size:11px; line-height:1.5; color:#5a6255; }
+.transport-page .tx-map-panel { display:flex; flex-direction:column; padding:16px; }
+.transport-page .tx-map-wrap { position:relative; min-width:0; }
+.transport-page .tx-map { width:100%; height:clamp(360px,43vw,560px); border:0; border-radius:15px; background:#e5e8dd; z-index:0; }
+.transport-page .tx-map-loading { height:clamp(360px,43vw,560px); padding:22px; border-radius:15px; background:#e9ece2; color:#4e5c4b; }
+.transport-page .tx-map-tag { position:absolute; top:12px; right:12px; z-index:400; padding:7px 9px; border-radius:7px; background:#fdfbf3e8; color:#4b5547; font-size:9px; font-weight:800; letter-spacing:.1em; pointer-events:none; }
+.transport-page .tx-map-privacy { margin:5px 2px 0; color:#586455; font-size:10px; line-height:1.4; }
+.transport-page .tx-map-error { margin:8px 0; color:#833d33; font-size:12px; }
+.transport-page .tx-map-notice { display:flex; gap:10px; margin-top:14px; padding:14px; border:1px solid #e6e1d6; border-radius:12px; background:#f7f5ef; color:#383e35; }
+.transport-page .tx-map-notice strong { font-size:12px; color:#30392e; }
+.transport-page .tx-map-notice p { margin:3px 0 0; font-size:12px; color:#555d52; }
+.transport-page .tx-map-footer { display:flex; align-items:end; justify-content:space-between; gap:14px; margin:20px 4px 5px; }
+.transport-page .tx-map-footer .transport-eyebrow { margin-bottom:5px; font-size:9px; }
+.transport-page .tx-map-footer h3 { margin:0; font-size:20px; letter-spacing:-.045em; color:#24271f; }
+.transport-page .tx-map-footer>span { display:flex; align-items:center; gap:6px; color:#545b4e; font-size:11px; text-align:right; }
+.transport-page .transit-explorer .tx-source { margin:14px 2px 24px; font-size:11px; color:#53604f; line-height:1.55; }
+@media(max-width:850px){ .transport-page .tx-layout { grid-template-columns:minmax(0,1fr); }.transport-page .tx-map { height:360px; }.transport-page .tx-map-loading { height:360px; } }
+@media(max-width:500px){ .transport-page .transport-hero--editorial { padding:20px 0 22px; }.transport-page .transport-hero--editorial h1 { font-size:40px; }.transport-page .tx-sidebar { padding:20px; }.transport-page .tx-map-panel { padding:10px; }.transport-page .tx-map,.transport-page .tx-map-loading { height:280px; }.transport-page .tx-map-footer { display:block; }.transport-page .tx-map-footer>span { margin-top:8px; text-align:left; }.transport-page .tx-tabs button { font-size:12px; } }
+/* Compact line icons for mode navigation, matching the site-wide controls. */
+.transport-page .transport-mode { position:relative; display:flex; align-items:center; gap:15px; min-height:104px; padding:17px; background:#fdfbf7; border:1px solid #e5e0d6; text-align:left; }
+.transport-page .transport-mode.is-selected { padding:17px; border:1px solid #c7d296; }
+.transport-page .transport-mode__visual { width:54px; height:54px; flex:none; display:grid; place-items:center; border-radius:15px; background:var(--transport-tint); color:#39443a; }
+.transport-page .transport-mode__visual svg { width:26px; height:26px; }
+.transport-page .transport-mode__copy { min-width:0; padding:0 22px 0 0; }
+.transport-page .transport-mode__copy strong { color:#272b23; font-size:15px; }
+.transport-page .transport-mode__copy small { display:block; min-height:0; margin-top:4px; color:#586155; line-height:1.35; }
+.transport-page .transport-mode__arrow { bottom:auto; top:50%; right:17px; transform:translateY(-50%); }
+.transport-page .transport-aside__visual svg { width:46px; height:46px; color:#3d5143; }
+@media(max-width:700px){ .transport-page .transport-modes { grid-template-columns:1fr; gap:9px; }.transport-page .transport-mode,.transport-page .transport-mode.is-selected { min-height:78px; padding:12px; }.transport-page .transport-mode__visual { width:48px; height:48px; }.transport-page .transport-mode__arrow { right:14px; bottom:auto; } }
