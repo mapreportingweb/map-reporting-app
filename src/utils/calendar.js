@@ -45,6 +45,11 @@ export function isPastEvent(event, now = new Date()) {
   return !!day && day.getTime() + 60000 <= now.getTime()
 }
 
+/** Shared selection for the Home preview and the Events upcoming tab. */
+export function getUpcomingEvents(events, now = new Date()) {
+  return (events || []).filter(event => !isPastEvent(event, now))
+}
+
 /** "2026-11-20T10:30:00Z" - the format an .ics file wants. */
 function toIcsDate(date) {
   return date.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '')

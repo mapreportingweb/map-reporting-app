@@ -144,3 +144,229 @@
 .event-card__calendar-note { color:#56653d!important; }
 .transport-detail__main>p,.transport-notice>div>p,.transport-status,.transport-status-row,.transport-status-row strong { color:#536258!important; }
 .hero-latest__label,.hero-latest__meta,.home-cta>div>p { opacity:1; }
+
+/* Live review: keep past events legible and wrap actions on narrow phones. */
+.home-section__eyebrow { color:#56653d; }
+.event-card--past { opacity:1; background:#f7f6f0; }
+.confirm-box__actions { grid-template-columns:repeat(2,minmax(0,1fr)); }
+.confirm-box__actions .btn { min-width:0; white-space:normal; overflow-wrap:anywhere; }
+@media(max-width:400px){ .confirm-box__actions { grid-template-columns:minmax(0,1fr); } }
+.transit-bus-status { margin:4px 0; padding:8px 12px; border-radius:9px; background:#fff; color:#263c31; font-size:12px; }
+.transit-bus-status button { border:0; background:none; color:#1e6040; font:inherit; text-decoration:underline; cursor:pointer; }
+
+/* Transit planner: an explicit handoff, not an in-app live-data feed. */
+.transport-planner { margin-top:22px; padding:24px 28px; border:1px solid #dae8dd; border-radius:20px; background:#f3f8f2; }
+.transport-planner h2 { margin:0 0 6px; font-size:24px; color:#163c2b; }
+.transport-planner p { margin:0; color:#405b4c; font-size:14px; line-height:1.5; }
+.transport-planner form { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto; gap:12px; align-items:end; margin-top:16px; }
+.transport-planner label { display:grid; gap:6px; font-size:13px; font-weight:700; color:#244434; min-width:0; }
+.transport-planner label span { font-weight:400; }
+.transport-planner input:not([type="hidden"]) { width:100%; min-width:0; padding:11px 12px; border:1px solid #a7bcad; border-radius:9px; background:#fff; color:#1c3428; font:inherit; }
+.transport-planner button,.directions-transit a { display:inline-block; border:0; border-radius:9px; padding:12px 16px; background:#145b3c; color:white; font-size:14px; font-weight:700; text-decoration:none; cursor:pointer; }
+.transport-planner button:focus-visible,.directions-transit a:focus-visible,.transport-planner input:focus-visible { outline:3px solid #007bca; outline-offset:2px; }
+.transport-planner .transport-planner__note,.directions-transit p { margin:10px 0 0; font-size:12px; line-height:1.5; color:#405b4c; }
+.directions-transit { margin:12px 0; padding:12px; background:#eaf4ed; border-radius:12px; }
+.directions-transit a { width:100%; text-align:center; }
+@media(max-width:700px) { .transport-planner { padding:20px; } .transport-planner form { grid-template-columns:minmax(0,1fr); } .transport-planner button { width:100%; } }
+
+.transport-explorer-entry { margin-top:22px; display:flex; align-items:center; justify-content:space-between; gap:18px; padding:24px 28px; border:1px solid #ccdfd0; border-radius:20px; background:#e9f3e7; }
+.transport-explorer-entry h2,.transit-explorer h2 { margin:0 0 7px; color:#183f2e; font-size:24px; }
+.transport-explorer-entry p:not(.transport-eyebrow),.transit-explorer p { margin:0 0 10px; color:#40584c; line-height:1.5; font-size:14px; }
+.transport-explorer-entry button,.tx-primary,.tx-tabs button { padding:11px 15px; border:0; border-radius:9px; background:#145b3c; color:#fff; font:inherit; font-size:14px; font-weight:700; cursor:pointer; }
+.transit-explorer { margin-top:12px; padding:24px 28px; background:#fffefa; border:1px solid #dce7dc; border-radius:20px; }
+.tx-heading { display:flex; justify-content:space-between; gap:10px; align-items:center; }.tx-heading>span { flex:none; color:#40584c; font-size:12px; font-weight:700; }
+.tx-tabs { display:flex; flex-wrap:wrap; gap:8px; margin:16px 0; }.tx-tabs button { background:#e8efe8; color:#244c39; }.tx-tabs button[aria-pressed="true"] { background:#145b3c; color:white; }
+.tx-form { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto; gap:12px; align-items:start; }
+.tx-stop-input,.tx-route-search { min-width:0; }.tx-stop-input label,.tx-route-search { display:grid; gap:6px; font-weight:700; font-size:13px; color:#244434; }
+.tx-stop-input input,.tx-route-search input { width:100%; min-width:0; padding:11px 12px; border:1px solid #9cb4a4; border-radius:9px; color:#1b3528; background:white; font:inherit; }
+.tx-stop-input>small { display:block; margin-top:6px; font-size:12px; color:#40584c; overflow-wrap:anywhere; }
+.tx-form .tx-primary { margin-top:23px; }
+.tx-suggestions,.tx-results { display:grid; gap:5px; max-height:260px; overflow:auto; margin-top:8px; }
+.tx-suggestions button,.tx-result { width:100%; text-align:left; padding:9px 11px; border:1px solid #d7e4d9; border-radius:8px; color:#233f30; background:#f6faf5; cursor:pointer; font:inherit; overflow-wrap:anywhere; }
+.tx-suggestions button strong,.tx-suggestions button small,.tx-result strong,.tx-result span { display:block; }.tx-suggestions button small,.tx-result span { color:#4b6254; font-size:12px; margin-top:3px; }.tx-result[aria-pressed="true"] { border:2px solid #14643f; background:#e7f3e8; }
+.transit-explorer .tx-note,.transit-explorer .tx-source { margin:12px 0; color:#40584c; font-size:12px; }.tx-results h3,.tx-detail h3 { font-size:18px; margin:12px 0 2px; color:#173f2b; }
+.tx-detail { margin-top:20px; border-top:1px solid #dce7dc; padding-top:8px; }.tx-map { width:100%; height:340px; border:1px solid #b6c9b9; border-radius:12px; background:#d8e3d8; z-index:0; }.tx-leg { margin-top:12px; padding:14px; background:#f1f6ef; border-radius:12px; }.tx-leg h4 { margin:0 0 6px; color:#173e2c; }.tx-leg ol { max-height:210px; overflow:auto; padding-left:24px; color:#334b3b; }.tx-leg li { padding:3px; }
+.transit-explorer a { color:#145b3c; }.transit-explorer button:focus-visible,.transport-explorer-entry button:focus-visible,.transit-explorer input:focus-visible { outline:3px solid #007bca; outline-offset:2px; }
+@media(max-width:700px){ .transport-explorer-entry { display:block; padding:20px; }.transport-explorer-entry button { margin-top:8px; width:100%; }.transit-explorer { padding:20px; }.tx-heading { display:block; }.tx-form { grid-template-columns:minmax(0,1fr); }.tx-form .tx-primary { margin-top:0; }.tx-map { height:260px; } }
+.transit-explorer .tx-source a { text-decoration:underline; text-underline-offset:2px; }
+
+/* Transport redesign — matches MapReport's warm paper, ink, sage and lime UI. */
+.transport-page .transport-hero--editorial { min-height:0; display:block; background:transparent; border-radius:0; padding:32px 0 25px; }
+.transport-page .transport-hero--editorial h1 { color:var(--ink); font-size:clamp(2.8rem,4.3vw,4.2rem); line-height:1.02; }
+.transport-page .transport-hero--editorial h1 em { color:#607958; }
+.transport-page .transport-hero--editorial>div:first-child>p:last-child { max-width:680px; color:#55594e; font-size:15px; }
+.transport-page .transport-explorer-skeleton { min-height:300px; padding:24px; border-radius:22px; background:var(--card); color:#53584e; }
+.transport-page .transit-explorer { margin:0; padding:0; border:0; background:transparent; }
+.transport-page .tx-layout { display:grid; grid-template-columns:minmax(300px, .8fr) minmax(0,1.85fr); gap:12px; align-items:stretch; }
+.transport-page .tx-sidebar,.transport-page .tx-map-panel { min-width:0; border:1px solid #e7e1d6; background:#fdfbf7; border-radius:22px; box-shadow:0 8px 28px #4a4c3910; }
+.transport-page .tx-sidebar { padding:26px; }
+.transport-page .tx-sidebar .transport-eyebrow { font-size:10px; letter-spacing:.12em; margin-bottom:8px; }
+.transport-page .tx-sidebar h2 { margin:0 0 6px; font-size:26px; letter-spacing:-.055em; color:#23241e; }
+.transport-page .tx-sidebar .tx-intro { font-size:13px; color:#595d53; margin:0 0 18px; }
+.transport-page .tx-tabs { display:flex; flex-wrap:nowrap; gap:6px; margin:0 0 22px; padding:4px; border-radius:11px; background:#f0ede5; }
+.transport-page .tx-tabs button { min-width:0; flex:1; display:flex; align-items:center; justify-content:center; gap:7px; border-radius:8px; padding:10px 8px; font-size:12px; background:transparent; color:#51554b; white-space:normal; }
+.transport-page .tx-tabs button[aria-pressed="true"] { color:#24251e; background:#fffdf9; box-shadow:0 1px 4px #393c3018; }
+.transport-page .tx-tabs svg,.transport-page .tx-primary svg,.transport-page .tx-map-footer svg,.transport-page .tx-input-wrap svg { width:17px; height:17px; flex:none; }
+.transport-page .tx-form { display:grid; grid-template-columns:minmax(0,1fr); gap:16px; }
+.transport-page .tx-stop-input label,.transport-page .tx-route-search { display:grid; gap:7px; color:#45493f; font-size:12px; font-weight:650; }
+.transport-page .tx-input-wrap { display:flex; align-items:center; gap:8px; min-width:0; min-height:48px; padding:0 12px; border:1px solid #dedbd2; border-radius:10px; color:#4c5148; background:#fffefa; }
+.transport-page .tx-input-wrap:focus-within { border-color:#82975c; box-shadow:0 0 0 2px #dfe8ba; }
+.transport-page .tx-input-wrap input { min-width:0; width:100%; border:0; padding:12px 0; outline:0; box-shadow:none; background:transparent; font-size:14px; color:#252920; }
+.transport-page .tx-stop-input>small { font-size:11px; color:#545e4e; line-height:1.4; }
+.transport-page .tx-primary { margin:2px 0 0; display:flex; align-items:center; justify-content:center; gap:10px; min-height:47px; background:#23251f; border-radius:10px; color:#fff; }
+.transport-page .tx-primary:hover { background:#39422f; }
+.transport-page .tx-suggestions,.transport-page .tx-results { max-height:245px; gap:6px; }
+.transport-page .tx-suggestions button,.transport-page .tx-result { background:#f9f8f3; border-color:#e5e0d5; color:#292c25; }
+.transport-page .tx-result[aria-pressed="true"] { border:1px solid #a0ae68; box-shadow:inset 0 0 0 1px #a0ae68; background:#fafbf1; }
+.transport-page .tx-suggestions button:hover,.transport-page .tx-result:hover { background:#eff3df; }
+.transport-page .tx-suggestions button small,.transport-page .tx-result span { color:#555c51; }
+.transport-page .tx-results h3,.transport-page .tx-detail h3 { margin:17px 0 3px; font-size:14px; color:#34372e; letter-spacing:0; }
+.transport-page .tx-results h3 span { padding:2px 7px; border-radius:12px; background:#edf0db; font-size:11px; }
+.transport-page .tx-results p,.transport-page .tx-loading,.transport-page .tx-feedback,.transport-page .tx-error { font-size:12px; color:#515a4f; margin:8px 0; }
+.transport-page .tx-error { color:#9d392e; }.transport-page .tx-error button { border:0; background:transparent; color:#683b2f; text-decoration:underline; cursor:pointer; font:inherit; }
+.transport-page .tx-detail { margin:15px 0 0; padding:0; border:0; }
+.transport-page .tx-leg { padding:13px; margin-top:8px; background:#f7f6f0; border:1px solid #e9e6dc; border-radius:12px; }
+.transport-page .tx-leg h4 { color:#282e25; font-size:14px; margin-bottom:6px; }
+.transport-page .tx-leg p { font-size:12px; color:#555d51; margin:4px 0; overflow-wrap:anywhere; }
+.transport-page .tx-leg summary { cursor:pointer; font-size:12px; color:#364c31; font-weight:700; }
+.transport-page .tx-leg ol { font-size:12px; margin-bottom:0; }
+.transport-page .tx-sidebar-note { margin:18px 0 0; padding-top:14px; border-top:1px solid #eee9df; font-size:11px; line-height:1.5; color:#5a6255; }
+.transport-page .tx-map-panel { display:flex; flex-direction:column; padding:16px; }
+.transport-page .tx-map-wrap { position:relative; min-width:0; }
+.transport-page .tx-map { width:100%; height:clamp(360px,43vw,560px); border:0; border-radius:15px; background:#e5e8dd; z-index:0; }
+.transport-page .tx-map-loading { height:clamp(360px,43vw,560px); padding:22px; border-radius:15px; background:#e9ece2; color:#4e5c4b; }
+.transport-page .tx-map-tag { position:absolute; top:12px; right:12px; z-index:400; padding:7px 9px; border-radius:7px; background:#fdfbf3e8; color:#4b5547; font-size:9px; font-weight:800; letter-spacing:.1em; pointer-events:none; }
+.transport-page .tx-map-privacy { margin:5px 2px 0; color:#586455; font-size:10px; line-height:1.4; }
+.transport-page .tx-map-error { margin:8px 0; color:#833d33; font-size:12px; }
+.transport-page .tx-map-notice { display:flex; gap:10px; margin-top:14px; padding:14px; border:1px solid #e6e1d6; border-radius:12px; background:#f7f5ef; color:#383e35; }
+.transport-page .tx-map-notice strong { font-size:12px; color:#30392e; }
+.transport-page .tx-map-notice p { margin:3px 0 0; font-size:12px; color:#555d52; }
+.transport-page .tx-map-footer { display:flex; align-items:end; justify-content:space-between; gap:14px; margin:20px 4px 5px; }
+.transport-page .tx-map-footer .transport-eyebrow { margin-bottom:5px; font-size:9px; }
+.transport-page .tx-map-footer h3 { margin:0; font-size:20px; letter-spacing:-.045em; color:#24271f; }
+.transport-page .tx-map-footer>span { display:flex; align-items:center; gap:6px; color:#545b4e; font-size:11px; text-align:right; }
+.transport-page .transit-explorer .tx-source { margin:14px 2px 24px; font-size:11px; color:#53604f; line-height:1.55; }
+@media(max-width:850px){ .transport-page .tx-layout { grid-template-columns:minmax(0,1fr); }.transport-page .tx-map { height:360px; }.transport-page .tx-map-loading { height:360px; } }
+@media(max-width:500px){ .transport-page .transport-hero--editorial { padding:20px 0 22px; }.transport-page .transport-hero--editorial h1 { font-size:40px; }.transport-page .tx-sidebar { padding:20px; }.transport-page .tx-map-panel { padding:10px; }.transport-page .tx-map,.transport-page .tx-map-loading { height:280px; }.transport-page .tx-map-footer { display:block; }.transport-page .tx-map-footer>span { margin-top:8px; text-align:left; }.transport-page .tx-tabs button { font-size:12px; } }
+/* Compact line icons for mode navigation, matching the site-wide controls. */
+.transport-page .transport-mode { position:relative; display:flex; align-items:center; gap:15px; min-height:104px; padding:17px; background:#fdfbf7; border:1px solid #e5e0d6; text-align:left; }
+.transport-page .transport-mode.is-selected { padding:17px; border:1px solid #c7d296; }
+.transport-page .transport-mode__visual { width:54px; height:54px; flex:none; display:grid; place-items:center; border-radius:15px; background:var(--transport-tint); color:#39443a; }
+.transport-page .transport-mode__visual svg { width:26px; height:26px; }
+.transport-page .transport-mode__copy { min-width:0; padding:0 22px 0 0; }
+.transport-page .transport-mode__copy strong { color:#272b23; font-size:15px; }
+.transport-page .transport-mode__copy small { display:block; min-height:0; margin-top:4px; color:#586155; line-height:1.35; }
+.transport-page .transport-mode__arrow { bottom:auto; top:50%; right:17px; transform:translateY(-50%); }
+.transport-page .transport-aside__visual svg { width:46px; height:46px; color:#3d5143; }
+@media(max-width:700px){ .transport-page .transport-modes { grid-template-columns:1fr; gap:9px; }.transport-page .transport-mode,.transport-page .transport-mode.is-selected { min-height:78px; padding:12px; }.transport-page .transport-mode__visual { width:48px; height:48px; }.transport-page .transport-mode__arrow { right:14px; bottom:auto; } }
+
+/* Interactive Metro schematic. This is not a live-service or track map. */
+.metro-explore { padding-top:22px; padding-bottom:64px; color:var(--ink); }
+.metro-explore * { box-sizing:border-box; }
+.metro-breadcrumb { display:flex; align-items:center; gap:10px; color:#485348; font-size:12px; }
+.metro-back { display:inline-flex; align-items:center; gap:6px; border:0; padding:8px 0; color:#465446; background:transparent; font:inherit; font-weight:700; cursor:pointer; }
+.metro-back svg,.metro-search svg,.metro-direction svg { width:16px; height:16px; flex:none; }
+.metro-head { display:flex; align-items:end; justify-content:space-between; gap:20px; padding:20px 0 26px; }
+.metro-eyebrow { margin:0 0 8px; color:#5b704e; font-size:10px; font-weight:800; letter-spacing:.13em; }
+.metro-head h1 { margin:0; color:#24251f; font-size:clamp(2.6rem,4.2vw,4rem); letter-spacing:-.065em; line-height:1.03; }
+.metro-head h1 em { font-family:Georgia,serif; color:#657f5e; font-weight:400; }
+.metro-head p:not(.metro-eyebrow) { margin:10px 0 0; color:#536052; font-size:14px; line-height:1.5; }
+.metro-static { flex:none; padding:10px 12px; border:1px solid #e4e1d7; background:#faf9f4; border-radius:20px; color:#4e594e; font-size:10px; letter-spacing:.06em; font-weight:700; }
+.metro-static i { display:inline-block; width:7px; height:7px; margin-right:5px; border-radius:50%; background:#a8ba77; }.metro-static span { margin:0 4px; }
+.metro-main { display:grid; grid-template-columns:340px minmax(0,1fr); align-items:start; gap:14px; }
+.metro-sidebar,.metro-map-card { min-width:0; padding:22px; border:1px solid #e7e2d8; border-radius:20px; background:#fdfbf7; box-shadow:0 8px 28px #4a4c3910; }
+.metro-sidebar-head { display:flex; align-items:center; gap:7px; color:#63705c; font-size:10px; font-weight:800; letter-spacing:.11em; }.metro-dot { width:7px; height:7px; border-radius:50%; background:#9daf76; }
+.metro-sidebar h2 { margin:8px 0 15px; font-size:22px; letter-spacing:-.05em; }
+.metro-search { display:flex; align-items:center; gap:9px; min-height:45px; padding:0 11px; border:1px solid #dfdbd2; border-radius:10px; color:#536052; background:#fffefa; }
+.metro-search:focus-within { border-color:#82975c; box-shadow:0 0 0 2px #dfe8ba; }.metro-search input { min-width:0; width:100%; border:0; outline:0; padding:11px 0; background:transparent; font:inherit; font-size:13px; color:#22271e; }.metro-search button { border:0; padding:4px; color:#515c4e; background:transparent; font-size:21px; cursor:pointer; }
+.metro-line-filters { display:flex; flex-wrap:wrap; gap:5px; margin:13px 0 19px; }.metro-line-filters button { display:flex; align-items:center; gap:5px; padding:7px 9px; border:1px solid #e4e0d6; border-radius:20px; background:#faf9f5; color:#4c554a; font:inherit; font-size:11px; cursor:pointer; }.metro-line-filters button[aria-pressed="true"] { border-color:#778a66; background:#eff2e3; color:#253c28; font-weight:700; }.metro-line-filters i,.metro-key i,.metro-badges i { display:inline-block; width:8px; height:8px; border-radius:50%; flex:none; }
+.metro-select-hint { display:flex; gap:10px; padding:14px; border-radius:12px; background:#f2f4e8; color:#3f523c; }.metro-select-hint>span { font-size:18px; }.metro-select-hint p { margin:0; line-height:1.5; font-size:12px; }
+.metro-list-head { display:flex; justify-content:space-between; align-items:center; margin:21px 0 8px; color:#30372e; font-size:13px; }.metro-list-head span { color:#657064; font-size:11px; }
+.metro-station-list { max-height:390px; overflow:auto; display:grid; gap:4px; }.metro-station-list button { display:flex; align-items:center; gap:10px; width:100%; border:1px solid transparent; border-radius:9px; padding:9px; background:transparent; text-align:left; font:inherit; color:#292d26; cursor:pointer; }.metro-station-list button:hover,.metro-station-list button.is-selected { background:#f3f6e9; border-color:#dfe8cb; }.metro-station-list button>span:nth-child(2) { flex:1; min-width:0; }.metro-station-list strong,.metro-station-list small { display:block; }.metro-station-list strong { font-size:12px; }.metro-station-list small { margin-top:2px; color:#657063; font-size:10px; }.metro-station-list b { color:#74816d; font-size:15px; font-weight:400; }.metro-list-marker { display:flex; gap:2px; flex:none; }.metro-list-marker i { width:5px; height:25px; border-radius:4px; }
+.metro-station-card { border:1px solid #e1e8d6; border-radius:14px; padding:15px; background:#fafbf5; overflow-wrap:anywhere; }.metro-station-overline { display:flex; justify-content:space-between; gap:10px; align-items:center; color:#6a7764; font-size:9px; font-weight:800; letter-spacing:.1em; }.metro-station-overline button { border:0; background:transparent; color:#52604f; font:inherit; font-size:11px; letter-spacing:0; cursor:pointer; }.metro-station-card h3 { margin:8px 0 3px; font-size:21px; line-height:1.15; letter-spacing:-.04em; }.metro-station-card>p:not(.metro-small):not(.metro-caution) { margin:0; color:#667063; font-size:12px; }.metro-badges { display:flex; gap:5px; flex-wrap:wrap; margin:12px 0; }.metro-badges span { display:inline-flex; align-items:center; gap:6px; padding:6px 8px; border:1px solid #e4e6dd; border-radius:20px; background:white; font-size:11px; font-weight:700; color:#364133; }.metro-badges i { background:var(--line-color); }
+.metro-interchange { display:grid; gap:3px; padding:10px; border-radius:9px; background:#edf3df; color:#354d32; font-size:11px; line-height:1.45; }
+.metro-connection-head { display:flex; justify-content:space-between; flex-wrap:wrap; gap:3px; margin:15px 0 5px; color:#343c32; font-size:12px; }.metro-connection-head small { color:#697565; font-size:10px; }.metro-nearby { list-style:none; padding:0; margin:0; }.metro-nearby li { display:flex; align-items:baseline; justify-content:space-between; gap:8px; padding:5px 0; border-bottom:1px solid #e9ede3; color:#4b5749; font-size:11px; }.metro-nearby li small { flex:none; color:#65745f; font-size:10px; }.metro-small,.metro-caution { margin:7px 0; color:#5a6858; font-size:11px; line-height:1.5; }.metro-caution { padding-top:10px; border-top:1px solid #e7eadf; }.metro-text-btn { border:0; background:transparent; color:#325d39; font:inherit; text-decoration:underline; cursor:pointer; }
+.metro-direction { display:flex; width:100%; align-items:center; justify-content:center; gap:6px; margin-top:12px; padding:11px; border:0; border-radius:9px; background:#24261f; color:#fff; font:inherit; font-size:12px; font-weight:700; cursor:pointer; }.metro-google { display:inline-block; margin-top:12px; color:#3a6440; font-size:12px; font-weight:700; text-decoration:underline; text-underline-offset:2px; }
+.metro-map-card { padding:18px; }.metro-map-top { display:flex; align-items:center; justify-content:space-between; gap:15px; padding:4px 3px 12px; }.metro-map-top h2 { margin:0; font-size:22px; letter-spacing:-.04em; }.metro-map-top p:not(.metro-eyebrow) { margin:4px 0 0; font-size:12px; color:#647061; }.metro-zoom { display:flex; align-items:center; gap:5px; flex:none; }.metro-zoom button { width:32px; height:32px; border:1px solid #dedfd5; border-radius:8px; background:#fff; color:#384238; font-size:19px; cursor:pointer; }.metro-zoom button:disabled { opacity:.4; cursor:not-allowed; }.metro-zoom span { min-width:37px; text-align:center; color:#5b6759; font-size:10px; }
+.metro-key { display:flex; align-items:center; flex-wrap:wrap; gap:13px; padding:11px 3px; border-top:1px solid #eeeae1; border-bottom:1px solid #eeeae1; }.metro-key span { display:flex; align-items:center; gap:6px; color:#4f5b4d; font-size:11px; font-weight:600; }.metro-key .metro-key-interchange { background:white; border:2px solid #2c382b; width:9px; height:9px; }
+.metro-pan-note { margin:10px 3px; color:#5b6758; font-size:11px; }.metro-diagram-scroll { position:relative; width:100%; height:min(67vw,670px); min-height:420px; overflow:auto; border:1px solid #e4e7dc; border-radius:14px; background:#f6f6f0; overscroll-behavior:contain; }.metro-diagram { display:block; min-width:0; height:auto; }.metro-svg-station { cursor:pointer; outline:none; }.metro-svg-station:focus circle:first-of-type { stroke:#191d17; stroke-width:5; }.metro-svg-station:hover circle:first-of-type { stroke-width:5; }
+.metro-map-disclaimer { display:flex; gap:10px; margin-top:14px; padding:13px; border:1px solid #e7e1d6; border-radius:11px; background:#f7f5ef; color:#475344; }.metro-map-disclaimer strong { font-size:12px; color:#354235; }.metro-map-disclaimer p { margin:3px 0 0; font-size:11px; line-height:1.5; }.metro-source { margin:14px 2px 0; color:#5a6757; font-size:11px; line-height:1.55; }.metro-source a { color:#3b613c; text-decoration:underline; text-underline-offset:2px; }
+.metro-explore button:focus-visible,.metro-explore input:focus-visible,.metro-diagram-scroll:focus-visible { outline:3px solid #417ac0; outline-offset:2px; }
+@media(max-width:850px){ .metro-main { grid-template-columns:minmax(0,1fr); }.metro-sidebar { order:1; }.metro-map-card { order:2; }.metro-station-list { max-height:230px; }.metro-diagram-scroll { height:520px; min-height:0; }.metro-head { align-items:start; }.metro-static { display:none; } }
+@media(max-width:500px){ .metro-explore { padding-top:12px; }.metro-head { padding:12px 0 20px; }.metro-head h1 { font-size:39px; }.metro-sidebar { padding:17px; }.metro-map-card { padding:13px; }.metro-map-top { align-items:start; }.metro-map-top h2 { font-size:20px; }.metro-diagram-scroll { height:440px; }.metro-key { gap:10px; } }
+
+@media(min-width:851px){ .metro-sidebar { position:sticky; top:84px; max-height:calc(100dvh - 104px); overflow:auto; } }
+@media(max-width:850px){ .metro-diagram { min-width:var(--min-map-width); } }
+.metro-bus-nearby li { display:block; }.metro-bus-row { display:flex; align-items:baseline; justify-content:space-between; gap:8px; }.metro-bus-nearby .metro-text-btn { padding:2px 0; font-size:10px; }.metro-route-groups { padding:4px 0 8px; }.metro-route-groups p { margin:3px 0; color:#596757; font-size:10px; }.metro-route-groups>div { display:flex; flex-wrap:wrap; gap:4px; }.metro-route-groups span { display:inline-block; padding:3px 6px; border:1px solid #dce5d3; border-radius:5px; background:#f2f5eb; color:#40513d; font-size:10px; font-weight:700; }
+.metro-diagram-scroll { cursor:grab; }.metro-diagram-scroll.is-dragging { cursor:grabbing; user-select:none; }.metro-svg-station { cursor:pointer; }
+
+/* Full-viewport Metro network: all controls float above the diagram. */
+.metro-fullscreen { position:fixed; inset:0; z-index:10000; width:100%; max-width:none; height:100dvh; padding:0; overflow:hidden; background:#f4f2e9; color:#22271f; }
+.metro-fullscreen .metro-diagram-scroll { position:absolute; inset:0; width:100%; height:100%; min-height:0; border:0; border-radius:0; background:#f4f2e9; }
+.metro-fullscreen .metro-diagram { width:calc(max(100vh * 1.23, 950px) * var(--metro-scale)); min-width:0; max-width:none; height:auto; margin:0 auto; }
+.metro-floating-head { position:absolute; z-index:2; top:18px; left:18px; display:flex; align-items:center; gap:12px; pointer-events:none; }
+.metro-floating-head>* { pointer-events:auto; box-shadow:0 4px 20px #383b2c1c; }
+.metro-fullscreen .metro-back { padding:12px 14px; border:1px solid #e3dfd3; border-radius:12px; background:#fffefa; color:#20281f; }
+.metro-floating-head h1 { margin:0; padding:14px 17px; border:1px solid #e3dfd3; border-radius:12px; background:#fffefa; color:#242820; font-size:14px; line-height:1; letter-spacing:-.02em; }
+.metro-floating-head h1 span { color:#62705f; font-weight:500; }
+.metro-search-wrap { position:absolute; z-index:5; top:18px; right:18px; width:min(265px,calc(100vw - 36px)); }
+.metro-fullscreen .metro-search { box-shadow:0 4px 20px #383b2c1c; background:#fffefa; }
+.metro-search-results { margin-top:6px; padding:8px 12px; border:1px solid #e3dfd3; border-radius:12px; background:#fffefa; box-shadow:0 8px 24px #383b2c25; }
+.metro-search-results .metro-list-head { margin:2px 0 4px; }.metro-search-results .metro-station-list { max-height:min(45vh,350px); }
+.metro-line-panel { position:absolute; z-index:2; left:18px; top:95px; width:190px; padding:15px; border:1px solid #e3dfd3; border-radius:14px; background:#fffefa; box-shadow:0 6px 24px #383b2c20; }
+.metro-line-panel>strong { font-size:10px; letter-spacing:.12em; color:#5f6a58; }.metro-line-panel>p { margin:8px 0 0; color:#5f6a58; font-size:10px; }
+.metro-fullscreen .metro-line-filters { display:grid; gap:4px; margin:9px 0 0; }.metro-fullscreen .metro-line-filters button { justify-content:flex-start; gap:9px; width:100%; padding:9px; border-color:transparent; border-radius:8px; background:transparent; font-size:12px; color:#2e382e; }.metro-fullscreen .metro-line-filters button[aria-pressed="true"] { border-color:var(--line-color); background:#f4f5ed; box-shadow:0 0 10px color-mix(in srgb,var(--line-color) 25%,transparent); }.metro-fullscreen .metro-line-filters i { width:22px; height:6px; border-radius:10px; }
+.metro-fullscreen .metro-station-card { position:absolute; z-index:4; top:82px; right:18px; width:320px; max-width:calc(100vw - 36px); max-height:calc(100dvh - 132px); overflow:auto; padding:17px; border:1px solid #e3dfd3; border-radius:16px; background:#fffefa; box-shadow:0 10px 34px #383b2c2e; }
+.metro-photo-placeholder { display:grid; place-items:center; height:76px; margin:12px 0; border:1px solid #e5e7dc; border-radius:9px; background:#f1f3ea; color:#62705d; font-size:11px; }
+.metro-line-stops { margin:14px 0; border-block:1px solid #e8eadf; padding:10px 0; font-size:12px; }.metro-line-stops summary { cursor:pointer; font-weight:700; }.metro-line-stops>div { padding-top:10px; }.metro-line-stops ol { margin:7px 0; padding-left:22px; max-height:190px; overflow:auto; }.metro-line-stops li { padding:2px 0; }.metro-line-stops li button { padding:4px; border:0; background:transparent; color:#42513c; font:inherit; cursor:pointer; text-align:left; }.metro-line-stops li button[aria-current] { font-weight:800; color:#171e17; }
+.metro-fullscreen .metro-zoom { position:absolute; z-index:2; right:18px; bottom:50px; display:grid; gap:2px; padding:5px; border:1px solid #e3dfd3; border-radius:10px; background:#fffefa; box-shadow:0 4px 20px #383b2c1c; }.metro-fullscreen .metro-zoom button { border:0; }.metro-fullscreen .metro-zoom span { min-width:32px; }
+.metro-info { position:absolute; z-index:3; bottom:12px; left:18px; max-width:min(460px,calc(100vw - 90px)); border:1px solid #e3dfd3; border-radius:10px; background:#fffefa; box-shadow:0 4px 20px #383b2c1c; color:#465444; font-size:11px; }.metro-info summary { padding:9px 12px; cursor:pointer; font-weight:700; }.metro-info>div { padding:0 12px 10px; line-height:1.5; }.metro-info p { margin:7px 0; }.metro-info a { color:#325d39; }
+@media(max-width:700px) { .metro-floating-head { top:10px; left:10px; gap:6px; }.metro-floating-head h1 { padding:13px 10px; font-size:12px; }.metro-floating-head h1 span { display:none; }.metro-fullscreen .metro-back { padding:10px; }.metro-search-wrap { top:58px; right:10px; width:calc(100% - 20px); }.metro-line-panel { left:10px; top:112px; width:auto; max-width:calc(100% - 20px); padding:7px; }.metro-line-panel>strong,.metro-line-panel>p { display:none; }.metro-fullscreen .metro-line-filters { display:flex; gap:1px; margin:0; }.metro-fullscreen .metro-line-filters button { width:auto; gap:4px; padding:8px 6px; font-size:10px; }.metro-fullscreen .metro-line-filters i { width:11px; height:5px; }.metro-fullscreen .metro-station-card { top:auto; bottom:10px; left:10px; right:10px; width:auto; max-width:none; max-height:52dvh; }.metro-fullscreen .metro-zoom { right:10px; bottom:45px; }.metro-info { left:10px; bottom:10px; } }
+.metro-station-photo { margin:12px 0; }.metro-station-photo img { display:block; width:100%; height:108px; object-fit:contain; background:#e8eee6; border-radius:9px; }.metro-station-photo figcaption { margin-top:4px; color:#596757; font-size:10px; }.metro-station-photo a { color:#325d39; text-decoration:underline; text-underline-offset:2px; }
+@media(min-width:701px) { .metro-fullscreen .metro-zoom { left:18px; right:auto; } }
+@media(max-width:700px) { .metro-fullscreen .metro-zoom { top:165px; bottom:auto; right:10px; } }
+.metro-osm-credit { position:absolute; z-index:2; right:10px; bottom:10px; padding:3px 5px; border-radius:4px; color:#455242; background:#fffefa; font-size:10px; text-decoration:underline; }
+/* Context map under the schematic lines. Tracks are still illustrative. */
+.metro-basemap { position:absolute; inset:0; background:#f2f0e5; }
+.metro-basemap .maplibregl-canvas { filter:saturate(.72) brightness(1.07); }
+.metro-map-overlay { position:absolute; inset:0; width:100%; height:100%; overflow:hidden; pointer-events:none; }
+.metro-map-overlay .metro-svg-station { pointer-events:all; cursor:pointer; }
+.metro-map-error { position:absolute; z-index:4; bottom:55px; left:75px; padding:7px; color:#4b3824; background:#fff8e5; border-radius:6px; font-size:11px; }
+.metro-osm-credit a { color:#455242; }
+@media(min-width:701px) { .metro-fullscreen .metro-zoom { left:auto; right:18px; } }
+.metro-fullscreen .metro-basemap { position:absolute; inset:0; width:100%; height:100%; }
+.metro-fullscreen .metro-basemap::after { content:""; position:absolute; inset:0; pointer-events:none; background:rgba(245,243,231,.60); }
+.metro-fullscreen .metro-floating-head { right:18px; }
+.metro-fullscreen .metro-floating-head h1 { position:fixed; left:50%; top:18px; transform:translateX(-50%); font-weight:800; text-transform:uppercase; letter-spacing:.025em; }
+.metro-fullscreen .metro-floating-head h1 span { display:inline; font-size:11px; }
+.metro-fullscreen .metro-line-panel { top:34%; width:170px; padding:8px; }
+.metro-fullscreen .metro-line-panel>strong,.metro-fullscreen .metro-line-panel>p { display:none; }
+.metro-fullscreen .metro-line-filters { margin:0; }
+.metro-fullscreen .metro-line-filters button { border-radius:7px; }
+.metro-fullscreen .metro-line-filters i { width:18px; height:18px; border-radius:50%; }
+.metro-map-legend { position:absolute; left:18px; bottom:56px; z-index:2; width:190px; padding:14px; border:1px solid #e3dfd3; border-radius:12px; background:#fffefa; box-shadow:0 6px 24px #383b2c20; }
+.metro-map-legend>strong { font-size:11px; }.metro-map-legend>div { display:flex; align-items:center; gap:10px; margin-top:11px; }.metro-map-legend>div>i { width:35px; height:7px; border-radius:10px; }.metro-map-legend b,.metro-map-legend small { display:block; font-size:10px; }.metro-map-legend small { margin-top:2px; font-size:9px; }.metro-map-legend p { margin:11px 0 0; font-size:10px; }.metro-map-legend p i { display:inline-block; width:10px; height:10px; margin-right:3px; border:2px solid #344236; border-radius:50%; }.metro-map-legend p i:last-child { margin-left:10px; background:#344236; }
+.metro-fullscreen .metro-station-card h3 { margin:10px 0 3px; }
+@media(max-width:700px) { .metro-fullscreen .metro-floating-head h1 { position:static; transform:none; padding:13px 10px; }.metro-fullscreen .metro-floating-head h1 span { display:none; }.metro-fullscreen .metro-line-panel { top:112px; width:auto; }.metro-fullscreen .metro-line-filters i { width:10px; height:10px; }.metro-map-legend { display:none; } }
+@media(min-width:701px) { .metro-fullscreen:has(.metro-station-card) .metro-zoom { right:355px; } }
+/* Give the Metro network visual priority over streets and other map detail. */
+.metro-fullscreen .metro-basemap::after { background:rgba(245,243,231,.79); }
+@media(max-width:700px) { .metro-fullscreen .metro-osm-credit { z-index:5; right:5px; bottom:1px; font-size:9px; }.metro-fullscreen .metro-info { bottom:24px; } }
+/* Train network uses the same full-screen map language as Metro. Route colours
+   are application visual aids, not official railway line colours. */
+.metro-fullscreen .train-route-panel { top:19%; width:238px; max-height:54dvh; padding:12px; overflow:auto; }
+.train-route-desktop>strong { font-size:10px; letter-spacing:.1em; color:#566251; }
+.train-route-desktop>p { margin:5px 0; font-size:10px; color:#596757; }
+.metro-fullscreen .train-route-panel .metro-line-filters { gap:1px; }
+.metro-fullscreen .train-route-panel .metro-line-filters button { font-size:11px; line-height:1.3; padding:7px; text-align:left; }
+.metro-fullscreen .train-route-panel .metro-line-filters i { width:12px; height:12px; }
+.train-route-mobile { display:none; }
+.train-fullscreen .metro-station-card h2 { margin:10px 0 3px; color:#242820; font-size:21px; letter-spacing:-.04em; }
+.train-station-route-list { display:grid; gap:3px; padding:12px 0; border-bottom:1px solid #e8eadf; }
+.train-station-route-list strong { margin-bottom:4px; color:#343c32; font-size:12px; }
+.train-station-route-list button { display:flex; align-items:center; gap:7px; padding:4px 0; border:0; color:#394638; background:transparent; text-align:left; font:inherit; font-size:11px; cursor:pointer; }
+.train-station-route-list i { width:8px; height:8px; flex:none; border-radius:50%; }
+.train-fullscreen .metro-line-stops details { margin:8px 0; }
+.train-fullscreen .metro-line-stops details summary { font-size:11px; }
+@media(max-width:700px) { .metro-fullscreen .train-route-panel { top:112px; left:10px; width:calc(100% - 20px); padding:7px 10px; max-height:none; overflow:visible; }.train-route-desktop { display:none; }.train-route-mobile { display:flex; align-items:center; gap:7px; color:#4a5847; font-size:10px; font-weight:700; }.train-route-mobile select { min-width:0; flex:1; border:0; background:#fffefa; color:#202820; padding:6px; font:inherit; font-size:11px; }.train-fullscreen .metro-zoom { top:171px; } }
+.train-fullscreen .metro-station-photo figcaption a { text-decoration:underline; text-underline-offset:2px; }

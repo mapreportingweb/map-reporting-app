@@ -7,7 +7,7 @@
 //
 //   1. The app works today, on the demo data in src/data/sampleData.js
 //   2. When the .env file has Firebase settings, it uses Firestore instead
-//   3. If the .env file is missing, it quietly falls back to demo data
+//   3. Only demo mode uses browser storage
 //
 // You never have to edit any page or component to switch between the two.
 //
@@ -60,7 +60,7 @@ import {
   runTransaction,
 } from 'firebase/firestore'
 
-import { db, isFirebaseConfigured } from './firebase.js'
+import { db, isDemoMode, shouldUseDemoStorage } from './firebase.js'
 import { ensureSignedIn, getCurrentUid, isCurrentUserAdmin } from './auth.js'
 import { sampleEvents, sampleNews, sampleReports } from '../data/sampleData.js'
 import { readStore, writeStore } from './storage.js'
@@ -169,7 +169,7 @@ export async function getReports() {
   // -------------------------------------------------------------------------
   // DEMO MODE — no .env file yet
   // -------------------------------------------------------------------------
-  if (!isFirebaseConfigured || !db) {
+  if (shouldUseDemoStorage()) {
     await fakeNetworkDelay()
     const saved = readStore(REPORTS_KEY, [])
     return [...saved, ...sampleReports].sort(byNewest('reportedAt'))
@@ -187,7 +187,7 @@ export async function getReports() {
 }
 
 export async function getReportById(id) {
-  if (!isFirebaseConfigured || !db) {
+  if (shouldUseDemoStorage()) {
     const all = await getReports()
     return all.find((report) => report.id === id) || null
   }
@@ -222,7 +222,7 @@ export async function createReport(input) {
   // -------------------------------------------------------------------------
   // DEMO MODE
   // -------------------------------------------------------------------------
-  if (!isFirebaseConfigured || !db) {
+  if (shouldUseDemoStorage()) {
     await fakeNetworkDelay(400)
 
     const photoUrl = input.photoFile ? await uploadPhoto(input.photoFile) : ''
@@ -325,12 +325,24 @@ export async function createReport(input) {
 
 /** Retry a failed photo without creating another report. Firestore rules still enforce ownership. */
 export async function retryReportPhoto(id, file) {
-  if (!isFirebaseConfigured || !db) throw new Error('Photo retry needs a connected database.')
+  if (shouldUseDemoStorage()) throw new Error('Photo retry needs a connected database.')
   const user = await ensureSignedIn()
   if (!user?.uid) throw new Error('Could not sign in. Please try again.')
   const dataUrl = await uploadReportPhoto(file)
-  await setDoc(doc(db, 'reportPhotos', id), { dataUrl })
-  return dataUrl
+  const reportRef = doc(db, 'reports', id)
+  const photoRef = doc(db, 'reportPhotos', id)
+  return runTransaction(db, async (transaction) => {
+    const report = await transaction.get(reportRef)
+    if (!report.exists() || report.data().ownerUid !== user.uid) {
+      throw new Error('Only the report owner can attach a photo.')
+    }
+    const photo = await transaction.get(photoRef)
+    const existingUrl = photo.data()?.dataUrl || report.data().photoUrl
+    if (existingUrl) return existingUrl
+
+    transaction.set(photoRef, { dataUrl })
+    return dataUrl
+  })
 }
 
 // ===========================================================================
@@ -354,14 +366,14 @@ const DEMO_OWNER_UID = 'demo-owner'
 /** Did the person at this browser post this report? */
 export function isReportOwner(report) {
   if (!report) return false
-  if (!isFirebaseConfigured || !db) return report.ownerUid === DEMO_OWNER_UID
+  if (isDemoMode) return report.ownerUid === DEMO_OWNER_UID
   const uid = getCurrentUid()
   return Boolean(uid) && report.ownerUid === uid
 }
 
 /** Is the person at this browser the moderator? */
 export function canModerate() {
-  if (!isFirebaseConfigured || !db) return false // demo mode has no accounts
+  if (!db) return false // demo mode has no accounts
   return isCurrentUserAdmin()
 }
 
@@ -419,7 +431,7 @@ export async function updateReport(id, input = {}) {
   // -------------------------------------------------------------------------
   // DEMO MODE
   // -------------------------------------------------------------------------
-  if (!isFirebaseConfigured || !db) {
+  if (shouldUseDemoStorage()) {
     await fakeNetworkDelay(300)
     const saved = readStore(REPORTS_KEY, [])
     let updated = null
@@ -456,7 +468,7 @@ export async function updateReport(id, input = {}) {
 export async function setReportStatus(id, status, note = '') {
   if (!status) throw new Error('Pick a status first.')
 
-  if (!isFirebaseConfigured || !db) {
+  if (shouldUseDemoStorage()) {
     await fakeNetworkDelay(200)
     const saved = readStore(REPORTS_KEY, [])
     let updated = null
@@ -503,7 +515,7 @@ export async function setReportStatus(id, status, note = '') {
  * and for the moderator.
  */
 export async function deleteReport(id) {
-  if (!isFirebaseConfigured || !db) {
+  if (shouldUseDemoStorage()) {
     await fakeNetworkDelay(300)
     const saved = readStore(REPORTS_KEY, [])
     writeStore(
@@ -539,7 +551,7 @@ export function clearLocalReports() {
 // ===========================================================================
 
 export async function getNews() {
-  if (!isFirebaseConfigured || !db) {
+  if (shouldUseDemoStorage()) {
     await fakeNetworkDelay()
     const saved = readStore(NEWS_KEY, [])
     const news = saved.length ? saved : sampleNews
@@ -556,7 +568,7 @@ export async function getNews() {
 // ===========================================================================
 
 export async function getEvents() {
-  if (!isFirebaseConfigured || !db) {
+  if (shouldUseDemoStorage()) {
     await fakeNetworkDelay()
     const saved = readStore(EVENTS_KEY, [])
     const events = saved.length ? saved : sampleEvents
@@ -605,7 +617,7 @@ export async function uploadReportPhoto(file) {
 export async function getReportConfirmationCount(id) {
   if (!id) return 0
 
-  if (!isFirebaseConfigured || !db) {
+  if (shouldUseDemoStorage()) {
     const store = readStore(CONFIRMATIONS_KEY, { counts: {}, mine: {} })
     return Number(store.counts?.[id] || 0)
   }
@@ -622,7 +634,7 @@ export async function getReportConfirmationCount(id) {
 export async function hasConfirmedReport(id) {
   if (!id) return false
 
-  if (!isFirebaseConfigured || !db) {
+  if (shouldUseDemoStorage()) {
     const store = readStore(CONFIRMATIONS_KEY, { counts: {}, mine: {} })
     return Boolean(store.mine?.[id])
   }
@@ -644,7 +656,7 @@ export async function hasConfirmedReport(id) {
 export async function confirmReport(id, confirmed = true) {
   if (!id) throw new Error('Which report?')
 
-  if (!isFirebaseConfigured || !db) {
+  if (shouldUseDemoStorage()) {
     await fakeNetworkDelay(150)
     const store = readStore(CONFIRMATIONS_KEY, { counts: {}, mine: {} })
     const counts = { ...(store.counts || {}) }
@@ -716,7 +728,7 @@ export async function toggleReportConfirmation(id) {
 
 /** The ids of the reports this person follows. */
 export async function getFollowedReportIds() {
-  if (!isFirebaseConfigured || !db) {
+  if (shouldUseDemoStorage()) {
     const store = readStore(FOLLOWING_KEY, [])
     return Array.isArray(store) ? store : []
   }
@@ -735,7 +747,7 @@ export async function getFollowedReportIds() {
 export async function isFollowingReport(id) {
   if (!id) return false
 
-  if (!isFirebaseConfigured || !db) {
+  if (shouldUseDemoStorage()) {
     const store = readStore(FOLLOWING_KEY, [])
     return Array.isArray(store) && store.includes(id)
   }
@@ -754,7 +766,7 @@ export async function isFollowingReport(id) {
 export async function toggleFollowReport(id) {
   if (!id) throw new Error('Which report?')
 
-  if (!isFirebaseConfigured || !db) {
+  if (shouldUseDemoStorage()) {
     await fakeNetworkDelay(150)
     const store = readStore(FOLLOWING_KEY, [])
     const list = Array.isArray(store) ? store : []

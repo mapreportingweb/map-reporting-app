@@ -13,7 +13,7 @@ Everything in the app works **without** Firebase — it runs on demo data. So yo
 ```
 1.  Create a Firebase project                    (console, 5 min)
 2.  Create the Firestore database                (console, 3 screens, 5 min)
-3.  Paste the security rules                     (console, 2 min)
+3.  Review the project security rules
 4.  Get the 6 config values                      (console, 2 min)
 5.  Put them in a .env file                      (terminal, 5 min)
 6.  Install the firebase library                 (terminal, 1 min)
@@ -58,7 +58,7 @@ Steps 1–4 are on **console.firebase.google.com**. Steps 5–7 are in **VS Code
 
    **Screen 3 — Configure**
    - If it asks about **security rules**, choose **Production mode** (not Test mode).
-     You'll paste the real rules in Step 3. If it doesn't ask, no problem.
+     Review the project rules in Step 3 before using a shared database.
    - Click **Create** / **Enable**
 
 3. Wait about a minute. You'll land on an empty **Data** page.
@@ -76,111 +76,17 @@ This is what lets the app know "this is the browser that posted that report", so
 
 That's it. Free, unlimited, and it does not affect how people use the app.
 
-> If you skip this step the app still works perfectly — it simply cannot tell who posted what, so the Edit buttons never appear.
+> Shared report submission requires Firebase anonymous sign-in.
 
 ---
 
-## Step 3 — Paste the security rules
+## Step 3 — Review the Firestore rules
 
-1. On the Firestore page, click the **Rules** tab (top, next to Data / Indexes / Rules)
-2. **Select all the text in the box and delete it**
-3. Paste this exactly:
+Use the project’s authorized Firestore Rules view to retrieve the current rules. Validate an identical copy in an emulator or staging project before changing any live rules. The historical example in this guide omitted confirmations and following and did not enforce ownership consistently. The [release checks](docs/REVIEW-FIXES-AND-LIMITS.md) list the collections and permissions to verify.
 
-```
-rules_version = '2';
-service cloud.firestore {
-  match /databases/{database}/documents {
+## Step 3b — Prepare an isolated test database
 
-    // ------------------------------ REPORTS ------------------------------
-    match /reports/{reportId} {
-
-      // Anyone can look at the map.
-      allow read: if true;
-
-      // Anyone can post a report, but it must have a real title and
-      // numeric coordinates...
-      allow create: if request.resource.data.title is string
-                    && request.resource.data.title.size() > 0
-                    && request.resource.data.title.size() <= 120
-                    && request.resource.data.lat is number
-                    && request.resource.data.lng is number
-                    // ...and if this browser has an identity, it must claim
-                    // the report as its own - so nobody can post AS someone
-                    // else and then "own" their report.
-                    && (request.auth == null
-                        || request.resource.data.ownerUid == request.auth.uid);
-
-      // Editing or deleting: the browser that posted it, or the moderator.
-      // Replace the id below with YOUR id to become the moderator.
-      allow update, delete: if request.auth != null
-                    && (resource.data.get('ownerUid', '') == request.auth.uid
-                        || request.auth.uid == "PASTE_YOUR_ADMIN_UID_HERE");
-    }
-
-    // ------------------------------ PHOTOS -------------------------------
-    match /reportPhotos/{photoId} {
-      allow read: if true;
-      allow create: if request.resource.data.dataUrl is string;
-
-      // Only the owner of the report the photo belongs to, or the moderator.
-      allow delete: if request.auth != null
-                    && (request.auth.uid == "PASTE_YOUR_ADMIN_UID_HERE"
-                        || get(/databases/$(database)/documents/reports/$(photoId)).data.get('ownerUid', '') == request.auth.uid);
-
-      allow update: if false;
-    }
-
-    // --------------------- NEWS AND EVENTS (you only) --------------------
-    match /news/{id} {
-      allow read: if true;
-      allow write: if false;
-    }
-
-    match /events/{id} {
-      allow read: if true;
-      allow write: if false;
-    }
-  }
-}
-```
-
-**What changed from the first version:** reports used to be `allow update, delete: if false` (nobody, ever). Now the browser that posted a report can edit or delete its own, and the moderator id you paste in can edit or delete any. Everything else is identical.
-
-> ⚠️ Leave `PASTE_YOUR_ADMIN_UID_HERE` as it is if you have not set up moderation yet - it simply matches nobody, and the rest of the app works normally.
-
-4. Click **Publish**
-
-**What this does:** anyone can read reports and add a new one. Nobody can edit or delete an existing report. News and events can only be edited by you, from the console.
-
-> There is no login in this app, so anyone with the link can post a report. For a college project that's fine. Just don't store anything private.
-
-## Step 3b — Open the rules for a minute (temporary!)
-
-> **Do this only while running the setup script in Step 7.** Put the normal rules back afterwards.
-
-The rules in Step 3 are the *correct rules for the finished app*: nobody but you can write news or events. But that also blocks the setup script from loading them in. So for one minute we open everything, load the data, then lock it again.
-
-1. Go back to **Firestore Database → Rules**
-2. Replace everything with this **temporary** version:
-
-```
-rules_version = '2';
-service cloud.firestore {
-  match /databases/{database}/documents {
-    match /{document=**} {
-      allow read, write: if true;
-    }
-  }
-}
-```
-
-3. Click **Publish**
-4. Run `npm run seed` (Step 7)
-5. ⚠️ **Come back here, paste the Step 3 rules again, and click Publish.**
-
-**Why this is safe:** it's a fresh database you're filling with demo data, and the window is one minute. Just don't leave it open — `allow read, write: if true` means literally anyone on the internet could edit your database.
-
----
+Use a Firestore emulator or a separate staging project. Keep access rules enabled and add fixture data through the Emulator UI or an authorized administrative import. Verify scope and collection permissions before connecting the app.
 
 ## Step 4 — Get the 6 config values
 
@@ -251,7 +157,7 @@ npm run seed
 
 That copies the 8 reports, 5 news items and 5 events into Firestore.
 
-**Make sure you've done Step 3b first** (opened the rules), otherwise this stops after the reports with `PERMISSION_DENIED` — news and events are write-protected by the normal rules.
+Use the Emulator UI or an authorized administrative import for staging fixtures if client rules deny writes to news and events.
 
 **Safe to run more than once.** It counts what's already in each collection and only fills the empty ones, so if it stops halfway just run it again — you won't get duplicates.
 
@@ -426,7 +332,7 @@ The app shrinks every photo to a maximum of 900px wide before saving — roughly
 | Map shows demo pins even after setup | `.env` not being read | Must be named exactly `.env`, in the same folder as `package.json`. Restart with `Ctrl + C` then `npm run dev` |
 | `Missing or insufficient permissions` | Rules not published | Redo Step 3, click **Publish** |
 | `npm run seed` says "no .env file found" | `.env` missing or misnamed | Step 5 |
-| `npm run seed` stops with `PERMISSION_DENIED` | The normal rules block writing news/events | Do Step 3b, run the seed, then put the normal rules back |
+| `npm run seed` stops with `PERMISSION_DENIED` | The normal rules block writing news/events | Import fixtures using an authorized administrative tool in staging |
 | Map shows 16 pins / Reports shows 16 rows | The seed ran twice and added a second copy of each report | Firestore console → Data → the **⋮** next to `reports` → **Delete collection**. Then run `npm run seed` once more. This needs **no rule changes** — the normal rules allow *creating* reports, and news/events are skipped because they already have data |
 | Empty map after setup | Database is empty | Run `npm run seed` |
 | `Invalid Date` on a report | A Firestore document with a bad date | Delete that document in the console |

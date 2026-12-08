@@ -5,7 +5,7 @@ import Loader from '../components/Loader.jsx'
 import EmptyState from '../components/EmptyState.jsx'
 import useAsyncData from '../hooks/useAsyncData.js'
 import { getEvents } from '../services/api.js'
-import { isPastEvent } from '../utils/calendar.js'
+import { getUpcomingEvents, isPastEvent } from '../utils/calendar.js'
 
 // ---------------------------------------------------------------------------
 // EVENTS PAGE  (Step 3 of the plan)
@@ -18,7 +18,7 @@ export default function Events() {
   const { upcoming, past } = useMemo(() => {
     const isPast = isPastEvent
     return {
-      upcoming: events.filter((event) => !isPast(event)),
+      upcoming: getUpcomingEvents(events),
       past: events.filter((event) => isPast(event)),
     }
   }, [events])
