@@ -59,12 +59,12 @@ export default function TransitExplorer() {
   return <section className="transit-explorer" aria-labelledby="tx-title">
    <div className="tx-layout">
     <div className="tx-sidebar">
-     <p className="transport-eyebrow">PLAN WITHOUT LEAVING</p><h2 id="tx-title">Where are you going?</h2><p className="tx-intro">Explore possible bus and Metro connections, right here.</p>
+     <h2 id="tx-title">Find a connection</h2>
      <div className="tx-tabs" aria-label="Transit tools"><button type="button" aria-pressed={tab==='journey'} onClick={()=>changeTab('journey')}>Connections</button><button type="button" aria-pressed={tab==='routes'} onClick={()=>changeTab('routes')}><Icon type="bus"/> Bus routes</button></div>
      {tab==='journey' ? <>
       <form className="tx-form" onSubmit={searchJourneys}>
-       <StopInput label="Starting stop or station" value={origin} allStops={allStops} state={state} onFocus={()=>setEnabled(true)} onChange={s=>{setOrigin(s);setResults(null);setChosen(null)}}/>
-       <StopInput label="Destination stop or station" value={destination} allStops={allStops} state={state} onFocus={()=>setEnabled(true)} onChange={s=>{setDestination(s);setResults(null);setChosen(null)}}/>
+       <StopInput label="From" value={origin} allStops={allStops} state={state} onFocus={()=>setEnabled(true)} onChange={s=>{setOrigin(s);setResults(null);setChosen(null)}}/>
+       <StopInput label="To" value={destination} allStops={allStops} state={state} onFocus={()=>setEnabled(true)} onChange={s=>{setDestination(s);setResults(null);setChosen(null)}}/>
        <button className="tx-primary" type="submit">Find connections <Icon type="arrow"/></button>
       </form>
       {state==='loading' && <p className="tx-loading" role="status">Loading transit data…</p>}

@@ -26,14 +26,12 @@ export default function Events() {
   const visibleEvents = tab === 'Past' ? past : upcoming
 
   return (
-    <section className="container page design-page">
+    <section className="container page design-page events-page compact-page">
       <PageHeader
-        eyebrow="What's coming up"
         title="College Events"
         subtitle="Technical fests, sports meets, cultural nights and social drives."
       />
 
-      <div className="design-section-title"><h2>Browse events</h2></div>
       <div className="design-event-tabs tabs" aria-label="Event period">
         <button
           type="button"

@@ -4,6 +4,8 @@ import { downloadEventIcs, isPastEvent } from '../utils/calendar.js'
 
 // EventCard -- one event. "Past" events look slightly faded (see the CSS).
 export default function EventCard({ event }) {
+  const date = new Date(event.date)
+  const hasDate = Boolean(event.date) && Number.isFinite(date.getTime())
   const isPast = isPastEvent(event)
   const isCancelled = ['cancelled', 'canceled'].includes(String(event.status || '').toLowerCase())
   const [calendarNote, setCalendarNote] = useState('')
@@ -18,8 +20,8 @@ export default function EventCard({ event }) {
   return (
     <article className={`event-card ${isPast ? 'event-card--past' : ''}`}>
       <div className="event-card__date" aria-hidden="true">
-        <strong>{new Date(event.date).getUTCDate()}</strong>
-        <span>{new Date(event.date).toLocaleDateString('en-IN', { month: 'short', timeZone: 'UTC' })}</span>
+        <strong>{hasDate ? date.getUTCDate() : '—'}</strong>
+        <span>{hasDate ? date.toLocaleDateString('en-IN', { month: 'short', timeZone: 'UTC' }) : 'TBD'}</span>
       </div>
 
       <div className="event-card__body">

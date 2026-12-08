@@ -66,12 +66,16 @@ export default function Home() {
                 <span>around you.</span>
               </h1>
 
+              <div className="hero-actions">
+                <Link to="/report" className="btn btn--primary">+ Report an issue</Link>
+                <Link to="/map" className="link-arrow">Explore map <span aria-hidden="true">↗</span></Link>
+              </div>
               <form className="hero-search" onSubmit={handleSearch} role="search">
                 <input
                   type="search"
                   value={query}
                   onChange={(event) => setQuery(event.target.value)}
-                  placeholder="Search reports, places, issues"
+                  placeholder="Search reports or places"
                   aria-label="Search reports"
                 />
                 <button type="submit" aria-label="Search reports">

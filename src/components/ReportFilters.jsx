@@ -41,6 +41,7 @@ export default function ReportFilters({
   nearMeLabel = '',
   showNearMe = false,
 
+  extra,
   resultCount,
   onReset,
 }) {
@@ -116,6 +117,8 @@ export default function ReportFilters({
           </select>
         </div>
       ) : null}
+
+      {extra}
 
       <div className="filters__actions">
         {typeof resultCount === 'number' ? <span className="filters__count">{resultCount} found</span> : null}

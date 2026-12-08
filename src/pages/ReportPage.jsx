@@ -1,9 +1,8 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import PageHeader from '../components/PageHeader.jsx'
 import MapView from '../components/MapView.jsx'
 import ReportForm from '../components/ReportForm.jsx'
-import { StatusBadge, TypeBadge } from '../components/Badge.jsx'
 import useReports from '../hooks/useReports.js'
 import { getBrowserLocation, formatDistance } from '../utils/geo.js'
 
@@ -26,7 +25,11 @@ export default function ReportPage() {
   const [selectedLocation, setSelectedLocation] = useState(null)
   const [submitting, setSubmitting] = useState(false)
   const [errorMessage, setErrorMessage] = useState('')
-  const [lastSubmitted, setLastSubmitted] = useState(null)
+  const [step, setStep] = useState('location')
+  const [draft, setDraft] = useState(null)
+  const detailsTitle = useRef(null)
+  const locationTitle = useRef(null)
+  const reviewTitle = useRef(null)
   const [locating, setLocating] = useState(false)
   const [locationNote, setLocationNote] = useState('')
   const [manualLat, setManualLat] = useState('')
@@ -67,17 +70,36 @@ export default function ReportPage() {
     }
   }
 
-  /** The form calls this with all the field values. */
-  async function handleSubmit(values) {
+  function placeManualPin() {
+    const lat = Number(manualLat)
+    const lng = Number(manualLng)
+    if (!manualLat.trim() || !manualLng.trim() || !Number.isFinite(lat) || !Number.isFinite(lng) ||
+      lat < -90 || lat > 90 || lng < -180 || lng > 180) {
+      setManualError('Enter a valid latitude and longitude.')
+      return
+    }
+    setManualError('')
+    handleMapClick(lat, lng)
+  }
+
+  function openStep(next, heading) {
+    setStep(next)
+    setErrorMessage('')
+    requestAnimationFrame(() => heading.current?.focus())
+  }
+
+  function reviewReport(values) {
+    setDraft(values)
+    openStep('review', reviewTitle)
+  }
+
+  async function handleSubmit() {
+    if (!draft || submitting) return
     try {
       setSubmitting(true)
       setErrorMessage('')
 
-      // values already contains lat and lng, put there by the form from
-      // the location we got from the map.
-      const saved = await addReport(values)
-
-      setLastSubmitted(saved)
+      const saved = await addReport(draft)
       setSubmitting(false)
 
       // Show the new report's own page, the same as clicking a pin.
@@ -89,18 +111,25 @@ export default function ReportPage() {
   }
 
   return (
-    <section className="container page design-page">
+    <section className="container page design-page create-report compact-page">
       <PageHeader
-        eyebrow="Add to the map"
         title="Create a Report"
-        subtitle="Click the exact spot on the map, describe what is happening, add a photo if you have one, then submit."
+        subtitle="Pick the spot, describe what happened, and review your report before posting."
       />
 
-      <div className="report-layout">
+      <ol className="report-steps" aria-label="Report progress">
+        {['Location', 'Details', 'Review'].map((label, index) => (
+          <li key={label} aria-current={step === label.toLowerCase() ? 'step' : undefined}>
+            <span aria-hidden="true">{index + 1}</span>{label}
+          </li>
+        ))}
+      </ol>
+
+      <div className="report-layout" data-step={step} hidden={step === 'review'}>
         {/* ------------- LEFT: the map used for choosing a location ------------- */}
         <div className="report-layout__map">
           <div className="card__title-row">
-            <h2 className="card__title">1. Pick the location</h2>
+            <h2 className="card__title" ref={locationTitle} tabIndex={-1}>Pick the location</h2>
             {selectedLocation ? <span className="pill pill--live">Pin placed</span> : <span className="pill">Not selected</span>}
           </div>
 
@@ -108,10 +137,20 @@ export default function ReportPage() {
             reports={[]}                          /* no existing pins here, so the new pin is clear */
             selectedLocation={selectedLocation}    /* the Maps Team draws this pin */
             onMapClick={handleMapClick}            /* the Maps Team gives us lat/lng back */
-            height="420px"
+            height="clamp(220px, 42svh, 420px)"
+            showLegend={false}
           />
 
-          <details className="manual-coordinates"><summary>Enter coordinates instead</summary><p>Enter latitude and longitude, then check the pin on the map.</p><div><label>Latitude <input type="number" step="any" value={manualLat} onChange={e=>setManualLat(e.target.value)} /></label><label>Longitude <input type="number" step="any" value={manualLng} onChange={e=>setManualLng(e.target.value)} /></label><button type="button" className="btn btn--outline" onClick={()=>{const lat=Number(manualLat),lng=Number(manualLng);if(!manualLat.trim()||!manualLng.trim()||!Number.isFinite(lat)||!Number.isFinite(lng)||lat < -90||lat > 90||lng < -180||lng > 180){setManualError('Enter a valid latitude and longitude.');return}setManualError('');handleMapClick(lat,lng)}}>Place pin</button></div>{manualError && <p role="alert">{manualError}</p>}</details>
+          <details className="manual-coordinates">
+            <summary>Enter coordinates instead</summary>
+            <p>Enter latitude and longitude, then check the pin on the map.</p>
+            <div>
+              <label>Latitude <input type="number" step="any" value={manualLat} onChange={(event) => setManualLat(event.target.value)} /></label>
+              <label>Longitude <input type="number" step="any" value={manualLng} onChange={(event) => setManualLng(event.target.value)} /></label>
+              <button type="button" className="btn btn--outline" onClick={placeManualPin}>Place pin</button>
+            </div>
+            {manualError && <p role="alert">{manualError}</p>}
+          </details>
 
           <div className="location-readout">
             {selectedLocation ? (
@@ -121,23 +160,36 @@ export default function ReportPage() {
               </>
             ) : (
               <p className="muted">
-                Tap or click the map above to select the location for your report.
+                Tap the map to place the report pin.
               </p>
             )}
+          </div>
+          <div className="report-location-actions">
+            {!selectedLocation && <button type="button" className="btn btn--outline" onClick={handleUseMyLocation} disabled={locating}>
+              {locating ? 'Finding location…' : 'Use my location'}
+            </button>}
+            <button type="button" className="btn btn--primary" disabled={!selectedLocation || locating}
+              onClick={() => openStep('details', detailsTitle)}>Continue to details</button>
+            {locationNote && <p className="geo-note" role="status">{locationNote}</p>}
+            {errorMessage && <p className="alert alert--error" role="alert">{errorMessage}</p>}
           </div>
         </div>
 
         {/* ------------- RIGHT: the form ------------- */}
         <div className="report-layout__form">
           <div className="card">
-            <h2 className="card__title">2. Describe it</h2>
+            <h2 className="card__title" ref={detailsTitle} tabIndex={-1}>Describe it</h2>
+            <button type="button" className="btn btn--ghost report-back-location"
+              onClick={() => openStep('location', locationTitle)}>← Change location</button>
             <ReportForm
-              onSubmit={handleSubmit}
+              onSubmit={reviewReport}
+              submitLabel="Review report"
               submitting={submitting}
               location={selectedLocation}
               onClearLocation={() => {
                 setSelectedLocation(null)
                 setLocationNote('')
+                openStep('location', locationTitle)
               }}
               onUseMyLocation={handleUseMyLocation}
               locating={locating}
@@ -146,24 +198,6 @@ export default function ReportPage() {
               existingReports={reports}
             />
           </div>
-
-          {lastSubmitted ? (
-            <div className="card success-card">
-              <h3 className="card__title">✅ Report submitted</h3>
-              <p>It was saved with these details:</p>
-              <ul className="success-card__list">
-                <li>
-                  <strong>{lastSubmitted.title}</strong>
-                </li>
-                <li>
-                  <TypeBadge type={lastSubmitted.type} /> <StatusBadge status={lastSubmitted.status} />
-                </li>
-                <li>
-                  Location saved on the map
-                </li>
-              </ul>
-            </div>
-          ) : null}
 
           <div className="card tips-card">
             <h3 className="card__title">Tips for a good report</h3>
@@ -188,6 +222,32 @@ export default function ReportPage() {
           </div>
         </div>
       </div>
+
+      {step === 'review' && draft && (
+        <section className="card report-review" aria-labelledby="report-review-title">
+          <h2 id="report-review-title" ref={reviewTitle} tabIndex={-1}>Review your report</h2>
+          <p className="pill">{draft.type}</p>
+          <h3>{draft.title}</h3>
+          <p className="report-review__description">{draft.description}</p>
+          <dl className="report-review__facts">
+            <dt>Pinned location</dt>
+            <dd>{draft.locationName && <>{draft.locationName} · </>}{draft.lat.toFixed(5)}, {draft.lng.toFixed(5)}</dd>
+            <dt>Reported by</dt>
+            <dd>{draft.reportedBy?.trim() || 'Anonymous'}</dd>
+            <dt>Photo</dt>
+            <dd>{draft.photoFile?.name || 'No photo attached'}</dd>
+          </dl>
+          <p className="muted">Your report and its pinned location can be seen by other visitors.</p>
+          {errorMessage && <p className="alert alert--error" role="alert">{errorMessage}</p>}
+          <div className="report-review__actions">
+            <button type="button" className="btn btn--primary" onClick={handleSubmit} disabled={submitting}>
+              {submitting ? 'Submitting…' : 'Submit report'}
+            </button>
+            <button type="button" className="btn btn--outline" disabled={submitting}
+              onClick={() => openStep('details', detailsTitle)}>Edit details</button>
+          </div>
+        </section>
+      )}
     </section>
   )
 }

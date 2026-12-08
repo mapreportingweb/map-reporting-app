@@ -180,8 +180,13 @@ export default function MapView({
     // If the container was still being laid out when the map was created,
     // Leaflet measured the wrong size. This makes it measure again.
     const timer = setTimeout(() => map.invalidateSize(), 250)
+    const observer = new ResizeObserver(([entry]) => {
+      if (entry.contentRect.width && entry.contentRect.height) map.invalidateSize({ pan: false })
+    })
+    observer.observe(containerRef.current)
 
     return () => {
+      observer.disconnect()
       clearTimeout(timer)
       map.stop()
       map.remove() // Leaflet requires this or the <div> stays "used"
