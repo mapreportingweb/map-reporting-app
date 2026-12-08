@@ -98,20 +98,19 @@ export default function MapPage() {
   }
 
   return (
-    <section className="container page design-page">
+    <section className="container page design-page community-map compact-page">
+      <div className="community-map__toolbar">
       <PageHeader
-        eyebrow="Live view"
         title="Map"
-        subtitle="Explore reports near you and select a pin for details."
       >
         <Link to="/report" className="btn btn--primary">
-          + Report something here
+          + Report an issue
         </Link>
       </PageHeader>
 
       <details className="map-filters">
         <summary>
-          <strong>Search and filters</strong>
+          <strong>Filters</strong>
           {!loading && !error ? <span>{filteredReports.length} reports</span> : null}
         </summary>
       <ReportFilters
@@ -133,6 +132,7 @@ export default function MapPage() {
         onReset={resetFilters}
       />
       </details>
+      </div>
 
       {locationError ? <p className="alert alert--error">{locationError}</p> : null}
 

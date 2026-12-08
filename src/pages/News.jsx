@@ -33,24 +33,19 @@ export default function News() {
   }, [news, category, search])
 
   return (
-    <section className="container page design-page">
+    <section className="container page design-page news-page compact-page">
       <PageHeader
-        eyebrow="From the college"
-        title="College News &amp; Announcements"
+        title="College News"
         subtitle="Exam notices, campus updates, placement drives and other announcements."
       />
 
-      {!loading && !error && categories.length > 1 ? <>
-        <div className="design-section-title"><h2>Browse news</h2><span>Choose a category</span></div>
-        <div className="design-folders" aria-label="News categories">{categories.slice(1).map((item, index) => <button type="button" key={item} className={`design-folder design-folder--${index % 3} ${category === item ? 'is-selected' : ''}`} onClick={() => setCategory(category === item ? 'All' : item)} aria-pressed={category === item}><strong>{item}</strong><span>{news.filter((entry) => entry.category === item).length} updates</span></button>)}</div>
-      </> : null}
       <div className="filters">
         <div className="filters__field filters__field--grow">
           <label htmlFor="news-search">Search news</label>
           <input
             id="news-search"
             type="search"
-            placeholder="Search by title or description…"
+            placeholder="Search announcements…"
             value={search}
             onChange={(event) => setSearch(event.target.value)}
           />
@@ -69,7 +64,7 @@ export default function News() {
 
         <div className="filters__actions">
           {!loading && !error ? <span className="filters__count">{visibleNews.length} found</span> : null}
-          <button
+          {search || category !== 'All' ? <button
             type="button"
             className="btn btn--ghost"
             onClick={() => {
@@ -78,7 +73,7 @@ export default function News() {
             }}
           >
             Reset
-          </button>
+          </button> : null}
         </div>
       </div>
 

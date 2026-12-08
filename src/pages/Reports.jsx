@@ -57,51 +57,44 @@ export default function Reports() {
     return sorted
   }, [reports, search, type, status, dateRange, sort])
 
-  const counts = useMemo(
-    () => ({
-      all: reports.length,
-      open: reports.filter((report) => report.status !== 'Resolved').length,
-      resolved: reports.filter((report) => report.status === 'Resolved').length,
-    }),
-    [reports],
-  )
-
   return (
-    <section className="container page design-page">
+    <section className="container page design-page reports-page compact-page">
       <PageHeader
-        eyebrow="Everything reported"
         title="Reports"
-        subtitle="Search, filter and open any report. Each one has a type, a status and its exact location."
+        subtitle="Search community reports by issue or place."
       >
         <Link to="/report" className="btn btn--primary">
           + Create Report
         </Link>
       </PageHeader>
 
-      <div className="design-section-title"><h2>Report types</h2><span>Choose a category</span></div>
-      <div className="design-folders" aria-label="Filter reports by type">
+      <div className="design-folders report-type-chips" role="group" aria-label="Filter reports by type">
+        <button type="button" className="report-type-all" aria-pressed={type === 'All'} onClick={() => setType('All')}>All types</button>
         {REPORT_TYPES.map((item, index) => (
           <button type="button" key={item} className={`design-folder design-folder--${index % 3} ${type === item ? 'is-selected' : ''}`}
             onClick={() => setType(type === item ? 'All' : item)} aria-pressed={type === item}>
-            <strong>{item}</strong><span>{loading ? 'Loading…' : error ? 'Unavailable' : `${reports.filter((report) => report.type === item).length} reports`}</span>
+            <strong>{item}</strong>
           </button>
         ))}
-      </div>
-      <div className="count-chips">
-        <button type="button" className={status === 'All' ? 'chip is-active' : 'chip'} onClick={() => setStatus('All')}>All reports <strong>{loading || error ? '—' : counts.all}</strong></button>
-        <button type="button" className={status === 'Open' ? 'chip is-active' : 'chip'} onClick={() => setStatus('Open')}>Open <strong>{loading || error ? '—' : counts.open}</strong></button>
-        <button type="button" className={status === 'Resolved' ? 'chip is-active' : 'chip'} onClick={() => setStatus('Resolved')}>Resolved <strong>{loading || error ? '—' : counts.resolved}</strong></button>
       </div>
       <ReportFilters
         search={search}
         onSearchChange={setSearch}
-        type={type}
-        onTypeChange={setType}
         status={status}
         showOpenOption
         onStatusChange={setStatus}
         dateRange={dateRange}
         onDateRangeChange={setDateRange}
+        extra={(
+          <div className="filters__field">
+            <label htmlFor="sort-by">Sort by</label>
+            <select id="sort-by" value={sort} onChange={(event) => setSort(event.target.value)}>
+              <option value="newest">Newest first</option>
+              <option value="oldest">Oldest first</option>
+              <option value="title">Title (A–Z)</option>
+            </select>
+          </div>
+        )}
         resultCount={!loading && !error ? visibleReports.length : undefined}
         onReset={() => {
           setSearch('')
@@ -111,17 +104,6 @@ export default function Reports() {
           setSort('newest')
         }}
       />
-
-      <div className="toolbar">
-        <label htmlFor="sort-by">
-          Sort by
-          <select id="sort-by" value={sort} onChange={(event) => setSort(event.target.value)}>
-            <option value="newest">Newest first</option>
-            <option value="oldest">Oldest first</option>
-            <option value="title">Title (A–Z)</option>
-          </select>
-        </label>
-      </div>
 
       <div className="design-section-title"><h2>Community reports</h2></div>
       {loading ? <Loader text="Loading reports…" /> : null}
