@@ -37,6 +37,8 @@ export default function ReportDetails() {
   const { id } = useParams()
   const navigate = useNavigate()
   const routeLocation = useLocation()
+  const listQuery = routeLocation.state?.listQuery
+  const reportsPath = typeof listQuery === 'string' ? { pathname: '/reports', search: listQuery } : '/reports'
   const [retryPhotoBusy, setRetryPhotoBusy] = useState(false)
 
   // Re-renders this page once we know which browser identity we are, so the
@@ -157,7 +159,7 @@ export default function ReportDetails() {
       setSaving(true)
       setActionError('')
       await deleteReport(report.id)
-      navigate('/reports')
+      navigate(reportsPath)
     } catch (err) {
       setActionError(err?.message || 'Could not delete this report.')
       setSaving(false)
@@ -290,7 +292,7 @@ export default function ReportDetails() {
   return (
     <section className="container page design-page">
       <nav className="breadcrumb" aria-label="Breadcrumb">
-        <Link to="/reports">Reports</Link>
+        <Link to={reportsPath}>Reports</Link>
         <span aria-hidden="true">/</span>
         <span>{report.title}</span>
       </nav>

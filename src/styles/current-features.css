@@ -637,3 +637,57 @@
 @media (max-width: 380px) {
   .news-page .filters { grid-template-columns: minmax(0, 1fr); }
 }
+.basemap-status {
+  position: absolute;
+  z-index: 430;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: max-content;
+  max-width: min(75%, 310px);
+  padding: 10px 14px;
+  border: 1px solid #e1e4d6;
+  border-radius: 13px;
+  background: #fdfcf4;
+  color: #29362a;
+  box-shadow: 0 3px 14px #283d331a;
+  text-align: center;
+  pointer-events: none;
+}
+.basemap-status p, .transport-page .basemap-status p { margin: 0; font-size: .85rem; }
+.basemap-status p + p { margin-top: 4px; }
+.basemap-status .btn { margin-top: 7px; min-height: 40px; pointer-events: auto; }
+.transport-page .basemap-status { top: 120px; }
+
+.mobile-pin-preview { display: none; }
+.map-layout__surface { position: relative; isolation: isolate; }
+.has-pin-selection .map-report-list { display: none; }
+
+@media (max-width: 700px) {
+  .desktop-pin-preview { display: none; }
+  .has-pin-selection .map-report-list { display: block; }
+  .mobile-pin-preview {
+    display: grid;
+    position: absolute;
+    z-index: 440;
+    inset: auto 10px 78px;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    align-items: center;
+    gap: 5px;
+    padding: 9px;
+    border: 1px solid #d8dfd1;
+    border-radius: 14px;
+    background: #fdfcf4;
+  }
+  .mobile-pin-preview h2 { font-size: .96rem; margin: 0 0 4px; overflow-wrap: anywhere; }
+  .mobile-pin-preview .btn { padding-inline: 10px; min-height: 44px; }
+}
+
+.draft-restored { padding: 9px 12px; background: #e6efdd; color: #2a4834; border-radius: 10px; }
+.report-review__photo { display: flex; gap: 8px 12px; align-items: center; flex-wrap: wrap; margin: 12px 0; }
+.report-review__photo img { width: 110px; height: 80px; object-fit: cover; border-radius: 8px; }
+.report-review__photo-picker { display: grid; gap: 4px; max-width: 100%; font-weight: 650; }
+.report-review__photo-picker input { max-width: 100%; min-width: 0; font: inherit; font-size: .8rem; }
+.tx-leg-stops { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 4px 9px; margin: 0 0 9px; font-size: .85rem; }
+.tx-leg-stops dt { font-weight: 700; }
+.tx-leg-stops dd { margin: 0; overflow-wrap: anywhere; }

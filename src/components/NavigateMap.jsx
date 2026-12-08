@@ -29,7 +29,8 @@ import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
 import 'leaflet.markercluster'
 import 'leaflet.markercluster/dist/MarkerCluster.css'
-import { maplibreGL } from '@maplibre/maplibre-gl-leaflet'
+import useVectorBasemap from '../hooks/useVectorBasemap.js'
+import BasemapStatus from './BasemapStatus.jsx'
 import 'maplibre-gl/dist/maplibre-gl.css'
 import { TYPE_ICONS } from '../utils/constants.js'
 import { slugify } from '../utils/mapMath.js'
@@ -127,10 +128,10 @@ export default function NavigateMap({
       maxZoom: 19,
       attributionControl: true,
       scrollWheelZoom: true,
+      zoomAnimation: false,
     })
 
     map.attributionControl.setPosition('topright')
-    maplibreGL({ style: TILE_URL, attribution: TILE_ATTRIBUTION, interactive: false }).addTo(map)
     map.setView(DEFAULT_CENTER, DEFAULT_ZOOM)
 
     reportLayerRef.current = L.layerGroup().addTo(map)
@@ -163,6 +164,8 @@ export default function NavigateMap({
       mapRef.current = null
     }
   }, [])
+
+  const basemap = useVectorBasemap(mapRef, TILE_URL, TILE_ATTRIBUTION)
 
   // ------------------------------------------------------------------
   // 2. Report pins - the same look as the existing map.
@@ -423,6 +426,8 @@ export default function NavigateMap({
   return (
     <div className="nm-map">
       <div ref={containerRef} className="nm-map__canvas" aria-label="Interactive map" />
+
+      <BasemapStatus {...basemap} fallback="You can still search for places and use the route planner." />
 
       <div className="nm-map__controls">
         <button type="button" aria-label="Zoom in" onClick={() => mapRef.current?.zoomIn()}>

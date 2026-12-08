@@ -3,6 +3,8 @@ import { useNavigate } from 'react-router-dom'
 import PageHeader from '../components/PageHeader.jsx'
 import MapView from '../components/MapView.jsx'
 import ReportForm from '../components/ReportForm.jsx'
+import usePhotoPreview from '../hooks/usePhotoPreview.js'
+import { REPORT_TYPES } from '../utils/constants.js'
 import useReports from '../hooks/useReports.js'
 import { getBrowserLocation, formatDistance } from '../utils/geo.js'
 
@@ -18,6 +20,29 @@ import { getBrowserLocation, formatDistance } from '../utils/geo.js'
 // The map comes from MapView (Maps Team) and the saving comes from api.js
 // (Backend Team). We only connect them.
 // ---------------------------------------------------------------------------
+const DRAFT_KEY = 'map-report.compose-text'
+
+function readDraftText() {
+  try {
+    const saved = JSON.parse(sessionStorage.getItem(DRAFT_KEY))
+    if (typeof saved?.title === 'string' && typeof saved?.description === 'string') {
+      return { title: saved.title, description: saved.description, type: REPORT_TYPES.find((item) => item === saved.type) }
+    }
+  } catch {
+    // The form also works when browser storage is unavailable.
+  }
+  return null
+}
+
+function saveDraftText(text) {
+  try {
+    if (text?.title || text?.description) sessionStorage.setItem(DRAFT_KEY, JSON.stringify(text))
+    else sessionStorage.removeItem(DRAFT_KEY)
+  } catch {
+    // Draft persistence is optional.
+  }
+}
+
 export default function ReportPage() {
   const navigate = useNavigate()
   const { addReport, reports } = useReports()
@@ -27,6 +52,9 @@ export default function ReportPage() {
   const [errorMessage, setErrorMessage] = useState('')
   const [step, setStep] = useState('location')
   const [draft, setDraft] = useState(null)
+  const [restoredText] = useState(readDraftText)
+  const [photoFile, setPhotoFile] = useState(null)
+  const photoPreview = usePhotoPreview(step === 'review' ? photoFile : null)
   const detailsTitle = useRef(null)
   const locationTitle = useRef(null)
   const reviewTitle = useRef(null)
@@ -99,7 +127,8 @@ export default function ReportPage() {
       setSubmitting(true)
       setErrorMessage('')
 
-      const saved = await addReport(draft)
+      const saved = await addReport({ ...draft, photoFile })
+      saveDraftText(null)
       setSubmitting(false)
 
       // Show the new report's own page, the same as clicking a pin.
@@ -117,6 +146,7 @@ export default function ReportPage() {
         subtitle="Pick the spot, describe what happened, and review your report before posting."
       />
 
+      {restoredText && <p className="draft-restored" role="status">Draft text restored. Choose the location and reattach any photo.</p>}
       <ol className="report-steps" aria-label="Report progress">
         {['Location', 'Details', 'Review'].map((label, index) => (
           <li key={label} aria-current={step === label.toLowerCase() ? 'step' : undefined}>
@@ -183,6 +213,10 @@ export default function ReportPage() {
               onClick={() => openStep('location', locationTitle)}>← Change location</button>
             <ReportForm
               onSubmit={reviewReport}
+              draftText={restoredText}
+              onDraftTextChange={saveDraftText}
+              photo={photoFile}
+              onPhotoChange={setPhotoFile}
               submitLabel="Review report"
               submitting={submitting}
               location={selectedLocation}
@@ -235,8 +269,22 @@ export default function ReportPage() {
             <dt>Reported by</dt>
             <dd>{draft.reportedBy?.trim() || 'Anonymous'}</dd>
             <dt>Photo</dt>
-            <dd>{draft.photoFile?.name || 'No photo attached'}</dd>
+            <dd>{photoFile?.name || 'No photo attached'}</dd>
           </dl>
+          <div className="report-review__photo">
+            {photoPreview && <img src={photoPreview} alt="Photo attached to this report" />}
+            <label className="report-review__photo-picker">
+              {photoFile ? 'Replace photo' : 'Add photo'}
+              <input type="file" accept="image/jpeg,image/png" disabled={submitting}
+                onChange={(event) => {
+                  const file = event.target.files?.[0]
+                  if (file) setPhotoFile(file)
+                  event.target.value = ''
+                }} />
+            </label>
+            {photoFile && <button type="button" className="btn btn--ghost" disabled={submitting}
+              onClick={() => setPhotoFile(null)}>Remove photo</button>}
+          </div>
           <p className="muted">Your report and its pinned location can be seen by other visitors.</p>
           {errorMessage && <p className="alert alert--error" role="alert">{errorMessage}</p>}
           <div className="report-review__actions">

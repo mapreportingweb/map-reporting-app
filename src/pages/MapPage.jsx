@@ -150,13 +150,26 @@ export default function MapPage() {
           {error ? <EmptyState icon="⚠️" title="Could not load the map data" message={error} /> : null}
 
           {!loading && !error ? (
-            <MapView
-              reports={filteredReports}
-              height="560px"
-              clusterReports
-              activeId={selectedReport?.id ?? null}
-              onMarkerClick={(report) => setSelectedReport(report)}
-            />
+            <div className="map-layout__surface">
+              <MapView
+                reports={filteredReports}
+                height="560px"
+                clusterReports
+                activeId={selectedReport?.id ?? null}
+                onMarkerClick={setSelectedReport}
+              />
+              {selectedReport && (
+                <section className="mobile-pin-preview" aria-label="Selected report">
+                  <div aria-live="polite">
+                    <h2>{selectedReport.title}</h2>
+                    <StatusBadge status={selectedReport.status} />
+                  </div>
+                  <Link to={`/reports/${selectedReport.id}`} className="btn btn--primary btn--small">View report</Link>
+                  <button type="button" className="btn btn--ghost btn--small"
+                    aria-label="Close selected report" onClick={() => setSelectedReport(null)}>×</button>
+                </section>
+              )}
+            </div>
           ) : null}
 
           {!loading && !error ? (
@@ -164,9 +177,9 @@ export default function MapPage() {
           ) : null}
         </div>
 
-        <aside className="map-layout__panel card">
-          {selectedReport ? (
-            <div className="report-preview">
+        <aside className={`map-layout__panel card${selectedReport ? ' has-pin-selection' : ''}`}>
+          {selectedReport && (
+            <div className="report-preview desktop-pin-preview">
               <button type="button" className="report-preview__close" onClick={() => setSelectedReport(null)}>
                 ✕
               </button>
@@ -203,8 +216,8 @@ export default function MapPage() {
                 </button>
               </div>
             </div>
-          ) : (
-            <>
+          )}
+          <div className="map-report-list">
               <h2 className="card__title">Reports in this view</h2>
               <p className="muted small">Choose a pin or select a report below.</p>
 
@@ -232,8 +245,7 @@ export default function MapPage() {
               <button type="button" className="btn btn--outline btn--block" onClick={() => navigate('/report')}>
                 + Add a report
               </button>
-            </>
-          )}
+          </div>
         </aside>
       </div>
     </section>

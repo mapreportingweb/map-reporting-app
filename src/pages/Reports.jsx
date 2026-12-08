@@ -1,13 +1,13 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import PageHeader from '../components/PageHeader.jsx'
 import ReportCard from '../components/ReportCard.jsx'
-import ReportFilters from '../components/ReportFilters.jsx'
+import ReportFilters, { DATE_RANGES } from '../components/ReportFilters.jsx'
 import Loader from '../components/Loader.jsx'
 import EmptyState from '../components/EmptyState.jsx'
 import useReports from '../hooks/useReports.js'
 import { isWithinDateRange } from '../utils/mapMath.js'
-import { REPORT_TYPES } from '../utils/constants.js'
+import { REPORT_STATUSES, REPORT_TYPES } from '../utils/constants.js'
 
 // ---------------------------------------------------------------------------
 // REPORTS PAGE  (Step 3 of the plan)
@@ -17,19 +17,19 @@ import { REPORT_TYPES } from '../utils/constants.js'
 export default function Reports() {
   const { reports, loading, error, reload } = useReports()
 
-  // The homepage search box and type chips link here with ?q= and ?type=,
-  // so the page can open already filtered.
-  const [searchParams] = useSearchParams()
-  const [search, setSearch] = useState(searchParams.get('q') || '')
-  const [type, setType] = useState(searchParams.get('type') || 'All')
-  const [status, setStatus] = useState('All')
-  const [dateRange, setDateRange] = useState('all')
-  const [sort, setSort] = useState('newest')
+  const [searchParams, setSearchParams] = useSearchParams()
+  const search = searchParams.get('q') || ''
+  const type = REPORT_TYPES.find((item) => item === searchParams.get('type')) || 'All'
+  const status = ['Open', ...REPORT_STATUSES].find((item) => item === searchParams.get('status')) || 'All'
+  const dateRange = DATE_RANGES.find((item) => item.value === searchParams.get('date'))?.value || 'all'
+  const sort = ['oldest', 'title'].find((item) => item === searchParams.get('sort')) || 'newest'
 
-  useEffect(() => {
-    setSearch(searchParams.get('q') || '')
-    setType(searchParams.get('type') || 'All')
-  }, [searchParams])
+  function updateFilter(key, value, defaultValue) {
+    const next = new URLSearchParams(searchParams)
+    if (value === defaultValue) next.delete(key)
+    else next.set(key, value)
+    setSearchParams(next, { replace: true })
+  }
 
   const visibleReports = useMemo(() => {
     const text = search.trim().toLowerCase()
@@ -69,26 +69,26 @@ export default function Reports() {
       </PageHeader>
 
       <div className="design-folders report-type-chips" role="group" aria-label="Filter reports by type">
-        <button type="button" className="report-type-all" aria-pressed={type === 'All'} onClick={() => setType('All')}>All types</button>
+        <button type="button" className="report-type-all" aria-pressed={type === 'All'} onClick={() => updateFilter('type', 'All', 'All')}>All types</button>
         {REPORT_TYPES.map((item, index) => (
           <button type="button" key={item} className={`design-folder design-folder--${index % 3} ${type === item ? 'is-selected' : ''}`}
-            onClick={() => setType(type === item ? 'All' : item)} aria-pressed={type === item}>
+            onClick={() => updateFilter('type', type === item ? 'All' : item, 'All')} aria-pressed={type === item}>
             <strong>{item}</strong>
           </button>
         ))}
       </div>
       <ReportFilters
         search={search}
-        onSearchChange={setSearch}
+        onSearchChange={(value) => updateFilter('q', value, '')}
         status={status}
         showOpenOption
-        onStatusChange={setStatus}
+        onStatusChange={(value) => updateFilter('status', value, 'All')}
         dateRange={dateRange}
-        onDateRangeChange={setDateRange}
+        onDateRangeChange={(value) => updateFilter('date', value, 'all')}
         extra={(
           <div className="filters__field">
             <label htmlFor="sort-by">Sort by</label>
-            <select id="sort-by" value={sort} onChange={(event) => setSort(event.target.value)}>
+            <select id="sort-by" value={sort} onChange={(event) => updateFilter('sort', event.target.value, 'newest')}>
               <option value="newest">Newest first</option>
               <option value="oldest">Oldest first</option>
               <option value="title">Title (A–Z)</option>
@@ -96,13 +96,7 @@ export default function Reports() {
           </div>
         )}
         resultCount={!loading && !error ? visibleReports.length : undefined}
-        onReset={() => {
-          setSearch('')
-          setType('All')
-          setStatus('All')
-          setDateRange('all')
-          setSort('newest')
-        }}
+        onReset={() => setSearchParams({}, { replace: true })}
       />
 
       <div className="design-section-title"><h2>Community reports</h2></div>
@@ -132,7 +126,7 @@ export default function Reports() {
         <>
           <div className="card-grid">
             {visibleReports.map((report) => (
-              <ReportCard key={report.id} report={report} />
+              <ReportCard key={report.id} report={report} listQuery={searchParams.toString()} />
             ))}
           </div>
           <p className="muted">
