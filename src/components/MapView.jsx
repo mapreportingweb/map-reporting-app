@@ -43,7 +43,8 @@ import 'leaflet.markercluster'
 import 'leaflet/dist/leaflet.css'
 import 'leaflet.markercluster/dist/MarkerCluster.css'
 import 'leaflet.markercluster/dist/MarkerCluster.Default.css'
-import { maplibreGL } from '@maplibre/maplibre-gl-leaflet'
+import useVectorBasemap from '../hooks/useVectorBasemap.js'
+import BasemapStatus from './BasemapStatus.jsx'
 import 'maplibre-gl/dist/maplibre-gl.css'
 import { DEFAULT_BOUNDS, slugify } from '../utils/mapMath.js'
 import { TYPE_ICONS } from '../utils/constants.js'
@@ -137,7 +138,6 @@ export default function MapView({
       zoomAnimation: false, // avoid pending zoom work after route transitions
     })
 
-    maplibreGL({ style: TILE_URL, attribution: TILE_ATTRIBUTION, interactive: false }).addTo(map)
 
     if (clusterReports) {
       const group = L.markerClusterGroup({
@@ -198,6 +198,8 @@ export default function MapView({
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
+
+  const basemap = useVectorBasemap(mapRef, TILE_URL, TILE_ATTRIBUTION)
 
   // -------------------------------------------------------------------------
   // 2. Set the first view: the caller's window, or all the pins, once.
@@ -373,6 +375,8 @@ export default function MapView({
         className={`map-view__canvas ${onMapClick ? 'map-view__canvas--pickable' : ''}`}
         aria-label={onMapClick ? 'Map. Click a point to choose a location.' : 'Map of reports'}
       />
+
+      <BasemapStatus {...basemap} fallback={onMapClick ? "Use the current location or enter coordinates." : "You can still explore the report list."} />
 
       {showZoom ? (
         <div className="map-view__controls">

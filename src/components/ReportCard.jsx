@@ -11,7 +11,7 @@ import { formatDateTime, slugify } from '../utils/mapMath.js'
 //   distanceLabel (optional string, e.g. "3.4 km") - shown when the user has
 //   shared their location and asked for "nearest first"
 // ---------------------------------------------------------------------------
-export default function ReportCard({ report, onSelect, compact = false, distanceLabel = '' }) {
+export default function ReportCard({ report, onSelect, compact = false, distanceLabel = '', listQuery = '' }) {
   const typeClass = `report-card--${slugify(report.type || 'Other')}`
   const content = (
     <>
@@ -59,7 +59,7 @@ export default function ReportCard({ report, onSelect, compact = false, distance
 
   return (
     <article className={`report-card ${typeClass} ${compact ? 'report-card--compact' : ''}`}>
-      <Link to={`/reports/${report.id}`} className="report-card__clickable">
+      <Link to={`/reports/${report.id}`} className="report-card__clickable" state={listQuery ? { listQuery } : undefined}>
         {content}
       </Link>
     </article>

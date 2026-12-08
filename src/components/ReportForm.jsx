@@ -1,6 +1,7 @@
-import { useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { MAX_PHOTO_MB, REPORT_TYPES } from '../utils/constants.js'
+import usePhotoPreview from '../hooks/usePhotoPreview.js'
 import { distanceKm } from '../utils/geo.js'
 
 // ---------------------------------------------------------------------------
@@ -28,23 +29,33 @@ export default function ReportForm({
   errorMessage = '',
   submitLabel = 'Submit Report',
   initialValues = null,
+  draftText = null,
+  onDraftTextChange,
+  photo,
+  onPhotoChange,
   existingReports = [],
 }) {
   // `initialValues` lets the SAME form be reused for editing an existing
   // report: the details page passes the report's current text and we start
   // with those boxes filled in instead of empty.
   const [values, setValues] = useState({
-    title: initialValues?.title || '',
-    type: initialValues?.type || 'Complaint',
-    description: initialValues?.description || '',
+    title: initialValues?.title || draftText?.title || '',
+    type: initialValues?.type || draftText?.type || 'Complaint',
+    description: initialValues?.description || draftText?.description || '',
     locationName: initialValues?.locationName || '',
     reportedBy: initialValues?.reportedBy || '',
   })
-  const [photoFile, setPhotoFile] = useState(null)
-  const [photoPreview, setPhotoPreview] = useState('')
+  const [localPhoto, setLocalPhoto] = useState(null)
+  const photoFile = onPhotoChange ? photo : localPhoto
+  const setPhotoFile = onPhotoChange || setLocalPhoto
+  const photoPreview = usePhotoPreview(photoFile)
   const [errors, setErrors] = useState({})
 
   const photoInputRef = useRef(null)
+  const { title, type, description } = values
+  useEffect(() => {
+    onDraftTextChange?.({ title, type, description })
+  }, [title, type, description, onDraftTextChange])
 
   // ---------------------------------------------------------------------------
   // DUPLICATE WARNING
@@ -77,12 +88,10 @@ export default function ReportForm({
     if (!file) return
 
     setPhotoFile(file)
-    setPhotoPreview(URL.createObjectURL(file)) // instant preview, no upload yet
   }
 
   function removePhoto() {
     setPhotoFile(null)
-    setPhotoPreview('')
     if (photoInputRef.current) photoInputRef.current.value = ''
   }
 

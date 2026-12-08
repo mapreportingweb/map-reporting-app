@@ -1,26 +1,23 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef } from 'react'
 import L from 'leaflet'
-import { maplibreGL } from '@maplibre/maplibre-gl-leaflet'
+import useVectorBasemap from '../../hooks/useVectorBasemap.js'
+import BasemapStatus from '../BasemapStatus.jsx'
 import 'leaflet/dist/leaflet.css'
 import 'maplibre-gl/dist/maplibre-gl.css'
 
 const CREDIT='<a href="https://openfreemap.org">OpenFreeMap</a> &copy; <a href="https://openmaptiles.org/">OpenMapTiles</a> Data from <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
 export default function ApproximateMap({legs,stops}){
  const element=useRef(null),mapRef=useRef(null),layerRef=useRef(null)
- const [error,setError]=useState(false)
- useEffect(()=>{
-  let map, vector, timer
-  try {
-   if(!document.createElement('canvas').getContext('webgl2')) {setError(true);return}
-   map=L.map(element.current,{scrollWheelZoom:false,zoomControl:true,zoomAnimation:false}).setView([17.420,78.450],11)
-   const gl=maplibreGL({style:'https://tiles.openfreemap.org/styles/liberty',attribution:CREDIT,interactive:false}).addTo(map)
-   vector=gl.getMaplibreMap()
-   timer=setTimeout(()=>{if(!vector.isStyleLoaded())setError(true)},10000)
-   vector.once('load',()=>{clearTimeout(timer);setError(false)})
-   mapRef.current=map
-  } catch(e) {setError(true)}
-  return()=>{clearTimeout(timer);if(map){try{map.remove()}catch{/* A partially initialized vector layer may not be removable. */}}mapRef.current=null;layerRef.current=null}
- },[])
+ useEffect(() => {
+  const map = L.map(element.current, { scrollWheelZoom: false, zoomAnimation: false }).setView([17.420, 78.450], 11)
+  mapRef.current = map
+  return () => {
+   map.remove()
+   mapRef.current = null
+   layerRef.current = null
+  }
+ }, [])
+ const basemap = useVectorBasemap(mapRef, 'https://tiles.openfreemap.org/styles/liberty', CREDIT)
  useEffect(()=>{
   const map=mapRef.current;if(!map)return
   if(layerRef.current)layerRef.current.remove()
@@ -37,6 +34,7 @@ export default function ApproximateMap({legs,stops}){
   if(bounds.length)map.fitBounds(bounds,{padding:[35,35],maxZoom:15,animate:false})
  },[legs,stops])
  return <><div className="tx-map" ref={element} role="region" aria-label="Approximate stop diagram map. Stop order is listed alongside."/>
+ <BasemapStatus {...basemap} fallback="The connection and stop lists are still available." />
  {legs?.length > 0 && (
    <ul className="tx-map-legend" aria-label="Connection diagram legend">
      <li><span aria-hidden="true" />{legs.length === 1 ? "Selected route" : "First ride"}</li>
@@ -45,5 +43,5 @@ export default function ApproximateMap({legs,stops}){
        <li><span aria-hidden="true" />Approximate transfer</li>
      </>}
    </ul>
- )}{error&&<p className="tx-map-error" role="status">Map could not load. Stop lists and connections remain available; check your connection and reload.</p>}<p className="tx-map-privacy">Map tiles are requested from OpenFreeMap; the provider receives your IP address.</p></>
+ )}<p className="tx-map-privacy">Map tiles are requested from OpenFreeMap; the provider receives your IP address.</p></>
 }
