@@ -19,7 +19,12 @@ import { Component } from 'react'
 export default class ErrorBoundary extends Component {
   constructor(props) {
     super(props)
-    this.state = { hasError: false, message: '' }
+    this.state = { hasError: false, message: '', pathname: props.pathname }
+  }
+
+  static getDerivedStateFromProps({ pathname }, state) {
+    if (pathname === state.pathname) return null
+    return { pathname, hasError: false, message: '' }
   }
 
   // React calls this when a child throws.

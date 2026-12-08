@@ -1,24 +1,3 @@
-// ===========================================================================
-// firebase.js  --  starts the connection to Firebase
-// ===========================================================================
-//
-// This file reads your Firebase project settings from the .env file and
-// opens the connection. Nothing else in the app imports Firebase directly.
-//
-// ---------------------------------------------------------------------------
-// WHY THIS FILE IS WRITTEN DEFENSIVELY
-// ---------------------------------------------------------------------------
-// If the .env file is missing or incomplete, this file does NOT crash the app.
-// It simply reports that Firebase is not configured, and api.js falls back to
-// the demo data. That means:
-//
-//   * before you set up Firebase  -> the app works on demo data
-//   * after you set up Firebase   -> the app uses the database
-//   * if you forget the .env file -> the app still works on demo data
-//
-// So you can never break the running site by editing these files.
-// ===========================================================================
-
 import { initializeApp } from 'firebase/app'
 import { getFirestore } from 'firebase/firestore'
 
@@ -33,30 +12,34 @@ const firebaseConfig = {
   appId: import.meta.env.VITE_FIREBASE_APP_ID,
 }
 
-/**
- * true  -> the .env file has real values, so we use the database
- * false -> no .env file, so we use the demo data
- */
 export const isFirebaseConfigured = Boolean(firebaseConfig.apiKey && firebaseConfig.projectId)
+
+const hasFirebaseSettings = Object.values(firebaseConfig).some(Boolean)
+export const isDemoMode = import.meta.env.VITE_DEMO_MODE === 'true' ||
+  (import.meta.env.DEV && !hasFirebaseSettings)
 
 let db = null
 let app = null
 
-if (isFirebaseConfigured) {
+if (!isDemoMode && isFirebaseConfigured) {
   try {
     app = initializeApp(firebaseConfig)
     db = getFirestore(app)
     console.info('🔥 Firebase connected to project:', firebaseConfig.projectId)
   } catch (error) {
-    console.warn('🔥 Firebase could not start. Falling back to demo data.', error?.message)
+    console.warn('🔥 Firebase could not start.', error?.message)
     db = null
     app = null
   }
-} else {
-  console.info('🔥 No Firebase settings found (.env missing). Using demo data — this is fine.')
 }
 
-export const isDemoMode = !isFirebaseConfigured || !db
+export const backendUnavailable = !isDemoMode && !db
+export const backendUnavailableMessage = 'The shared database is unavailable. Reports cannot be saved or loaded right now.'
+
+export function shouldUseDemoStorage() {
+  if (backendUnavailable) throw new Error(backendUnavailableMessage)
+  return isDemoMode
+}
 
 // `app` is shared with services/auth.js so both use the same Firebase app.
 export { db, app }

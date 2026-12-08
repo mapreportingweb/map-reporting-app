@@ -4,7 +4,7 @@ This feature is a separate Hyderabad transport map. It is not an official transi
 
 ## Satellite imagery
 
-The separate bus station map uses EOX's Sentinel-2 cloudless 2016 mosaic (contains modified Copernicus Sentinel data 2016 & 2017), with the credit and CC BY 4.0 link on the map. It is old and approximately 10-metre imagery, not live or building-level detail. The imagery licence and the hosted tile service terms are separate: EOX states that its publicly hosted WMTS is free for **non-commercial** applications; commercial uses require an appropriate agreement/alternative. Confirm the intended usage and the current terms before deployment. It is an external service and may change or fail.
+The separate bus station map uses EOX's Sentinel-2 cloudless 2016 mosaic (contains modified Copernicus Sentinel data 2016 & 2017), with the credit and CC BY 4.0 link on the map. It is old and approximately 10-metre imagery, not live or building-level detail. The imagery licence and the hosted tile service terms are separate: EOX documents the 2016 vintage as CC BY 4.0 and lists deployment options in its [provider FAQ](https://cloudless.eox.at/documentation/faq). Newer vintages have separate terms. Confirm the intended usage and the current terms before deployment. It is an external service and may change or fail.
 
 - https://eox.at/2024/08/sentinel-2-cloudless-2023/
 - https://eox.at/2017/08/sentinel-2-global-cloudless-mosaic/
@@ -12,7 +12,7 @@ The separate bus station map uses EOX's Sentinel-2 cloudless 2016 mosaic (contai
 
 ## Bus stops
 
-`src/data/transit/bus-stops.json` is derived from the TGSRTC February 2026 GTFS snapshot mirrored by Mobility Database: https://mobilitydatabase.org/feeds/gtfs/mdb-3361 (archived file `mdb-3361-202607201528.zip`). The source contains 5,028 named coordinate entries; the app temporarily excludes one Kothaguda X Road record (ID `jGGoLu7U`) whose coordinate is suspicious, leaving 5,027 displayed until independently verified. This static source snapshot is not a guarantee of correctness, operational status or completeness. We included no schedules or shapes. Stops can be wrong or outdated. Required attribution: **Contains data provided by TGSRTC**. Review the provider's terms, including the accuracy and indemnification provisions, at https://tgsrtc.telangana.gov.in/open-data before use.
+`src/data/transit/bus-stops.json` is derived from the TGSRTC February 2026 GTFS snapshot mirrored by Mobility Database: https://mobilitydatabase.org/feeds/gtfs/mdb-3361 (archived file `mdb-3361-202607201528.zip`). The source contains 5,028 named coordinate entries; the app temporarily excludes one Kothaguda X Road record (ID `jGGoLu7U`) whose coordinate is suspicious, leaving 5,027 displayed until independently verified. This static source snapshot is not a guarantee of correctness, operational status or completeness. We included no schedules or shapes. Stops can be wrong or outdated. Confirm the specific Kothaguda stop ID and direction with the operator before changing coordinates. Required attribution: **Contains data provided by TGSRTC**. Review the provider's terms, including the accuracy and indemnification provisions, at https://tgsrtc.telangana.gov.in/open-data before use.
 
 ## Metro and rail
 

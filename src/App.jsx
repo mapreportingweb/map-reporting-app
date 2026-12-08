@@ -1,6 +1,6 @@
 import { lazy, Suspense } from 'react'
 import Loader from './components/Loader.jsx'
-import { isDemoMode } from './services/firebase.js'
+import { backendUnavailable, backendUnavailableMessage, isDemoMode } from './services/firebase.js'
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import Navbar from './components/Navbar.jsx'
 import Footer from './components/Footer.jsx'
@@ -22,16 +22,19 @@ const NotFound      = lazy(() => import('./pages/NotFound.jsx'))
 // App.jsx is the SHELL of the website: the parts that are always visible
 // (Navbar + Footer) plus the list of pages (called "routes").
 export default function App() {
-  const isNavigate = useLocation().pathname === '/navigate'
+  const { pathname } = useLocation()
+  const isNavigate = pathname === '/navigate'
   return (
     <div className="app-shell">
       <Navbar />
       {isDemoMode && <div className="demo-banner" role="status"><strong>Demo mode</strong> · Sample information; reports are only saved in this browser, not shared.</div>}
 
+      {backendUnavailable && <div className="demo-banner" role="alert">{backendUnavailableMessage}</div>}
+
       <main className="app-main">
         {/* The ErrorBoundary catches any mistake in any page, so a small
             bug shows a friendly message instead of a blank white screen. */}
-        <ErrorBoundary>
+        <ErrorBoundary pathname={pathname}>
           <Suspense fallback={<Loader text="Loading page…" />}><Routes>
             <Route path="/" element={<Home />} />
             <Route path="/map" element={<MapPage />} />

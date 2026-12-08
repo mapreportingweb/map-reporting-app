@@ -7,9 +7,10 @@ import MapView from '../components/MapView.jsx'
 import ReportCard from '../components/ReportCard.jsx'
 import ReportForm from '../components/ReportForm.jsx'
 import { StatusBadge, TypeBadge } from '../components/Badge.jsx'
+import { isDemoMode } from '../services/firebase.js'
 import useAuth from '../hooks/useAuth.js'
 import {
-  canEditReport,
+  isReportOwner,
   canModerate,
   deleteReport,
   getReportById,
@@ -36,7 +37,6 @@ export default function ReportDetails() {
   const { id } = useParams()
   const navigate = useNavigate()
   const routeLocation = useLocation()
-  const [photoWarning, setPhotoWarning] = useState(routeLocation.state?.photoWarning || '')
   const [retryPhotoBusy, setRetryPhotoBusy] = useState(false)
 
   // Re-renders this page once we know which browser identity we are, so the
@@ -210,7 +210,9 @@ export default function ReportDetails() {
 
   // Who may do what. The rules enforce this for real - these flags only
   // decide which buttons to draw.
-  const iAmOwner = canEditReport(report)
+  const iAmOwner = isReportOwner(report)
+  const canAttachPhoto = !isDemoMode && iAmOwner && !report.photoUrl && !report.photoReadWarning
+  const photoWarning = !report.photoUrl ? routeLocation.state?.photoWarning : ''
   const iAmModerator = canModerate()
   const showEditControls = iAmOwner || iAmModerator
 
@@ -250,9 +252,7 @@ export default function ReportDetails() {
     try {
       const photoUrl = await retryReportPhoto(report.id, file)
       setReport(previous => ({ ...previous, photoUrl }))
-      setPhotoWarning('')
       setActionError('')
-      navigate(routeLocation.pathname, { replace: true, state: null })
     } catch (error) {
       setActionError(error?.message || 'The photo could not be saved. Try again.')
     } finally {
@@ -365,7 +365,13 @@ export default function ReportDetails() {
           {actionError ? <p className="alert alert--error">{actionError}</p> : null}
 
           {report.photoReadWarning && <p className="alert alert--error" role="status">{report.photoReadWarning}</p>}
-          {photoWarning && <div className="alert alert--error" role="alert"><p>{photoWarning}</p><label>Choose photo to retry <input type="file" accept="image/*" disabled={retryPhotoBusy} onChange={handleRetryPhoto}/></label>{retryPhotoBusy && <p>Saving photo…</p>}</div>}
+          {photoWarning && <p className="alert alert--error" role="alert">{photoWarning}</p>}
+          {canAttachPhoto && (
+            <div>
+              <label>Choose a photo for this report <input type="file" accept="image/*" disabled={retryPhotoBusy} onChange={handleRetryPhoto} /></label>
+              {retryPhotoBusy && <p role="status">Saving photo…</p>}
+            </div>
+          )}
 
           {/* ---------- You are the moderator: change the status ---------- */}
           {iAmModerator ? (

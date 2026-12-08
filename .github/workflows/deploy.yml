@@ -61,14 +61,15 @@ jobs:
       # 4. Create the finished website in the dist/ folder
       #
       #    The Firebase settings are read from GitHub repository secrets.
-      #    They are NOT in the code, so if you have not added them yet these
-      #    are empty - and the site simply runs on the demo data. Nothing breaks.
+      #    Set the repository variable VITE_DEMO_MODE to true for an intentional demo.
+      #    Otherwise missing settings display a database unavailable message.
       #
       #    To add them: repo -> Settings -> Secrets and variables -> Actions
       #    -> New repository secret. Use these exact names.
       - name: Build the site
         run: npm run build
         env:
+          VITE_DEMO_MODE: ${{ vars.VITE_DEMO_MODE }}
           VITE_FIREBASE_API_KEY: ${{ secrets.VITE_FIREBASE_API_KEY }}
           VITE_FIREBASE_AUTH_DOMAIN: ${{ secrets.VITE_FIREBASE_AUTH_DOMAIN }}
           VITE_FIREBASE_PROJECT_ID: ${{ secrets.VITE_FIREBASE_PROJECT_ID }}

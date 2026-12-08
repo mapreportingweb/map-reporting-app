@@ -332,7 +332,7 @@ async function fetchArcGisCategory(category, bbox) {
     outFields: 'Type,PlaceName,Place_addr,Phone,URL,City,Postal,Sector,Neighborhood,Match_addr',
   })
 
-  const response = await fetch(`${ARCGIS_BASE}?${params.toString()}`)
+  const response = await fetch(`${ARCGIS_BASE}?${params.toString()}`, { signal: AbortSignal.timeout(8000) })
 
   if (!response.ok) {
     throw new Error(`Place search failed (${response.status}).`)
@@ -526,7 +526,7 @@ export async function enrichWithOpeningHours(places, { limit = 8, onUpdate } = {
         if (attempt.viewbox) params.set('viewbox', attempt.viewbox)
         params.set('bounded', '0')
 
-        const response = await fetch(`${NOMINATIM_BASE}?${params.toString()}`)
+        const response = await fetch(`${NOMINATIM_BASE}?${params.toString()}`, { signal: AbortSignal.timeout(8000) })
         if (!response.ok) throw new Error('nominatim failed')
 
         const results = await response.json()
@@ -595,7 +595,7 @@ export async function loadRatings(places, { limit = 12 } = {}) {
         format: 'json',
       })
 
-      const response = await fetch(`https://api.opentripmap.com/0.1/en/places/nearby?${params.toString()}`)
+      const response = await fetch(`https://api.opentripmap.com/0.1/en/places/nearby?${params.toString()}`, { signal: AbortSignal.timeout(8000) })
       if (!response.ok) continue
 
       const data = await response.json()
